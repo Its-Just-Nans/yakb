@@ -15,7 +15,7 @@ pub struct MotionCalculatorApp {
     last_changed: Option<usize>,
 
     // History
-    rows: Vec<(f64, f64, f64, f64, bool)>,
+    rows: Vec<(f64, f64, bool)>,
 }
 
 impl Default for MotionCalculatorApp {
@@ -39,14 +39,11 @@ impl Default for MotionCalculatorApp {
             60.0, // 1:00 min/km
             90.0, 110.0, 130.0, 150.0, 180.0, 200.0, 250.0,
         ] {
-            let pace = 60.0 / speed;
             let time = 3600.0 / speed;
 
             app.rows.push((
-                time,  // Time for 1 km at this speed
-                1.0,   // Distance
-                pace,  // Pace in min/km
-                speed, // Speed in km/h
+                time, // Time for 1 km at this speed
+                1.0,  // Distance
                 true,
             ));
         }
@@ -130,24 +127,28 @@ impl MotionCalculatorApp {
         // SPEED + READ-ONLY PACE
         ui.horizontal(|ui| {
             ui.label("Speed:");
-
-            if ui
-                .add(
-                    DragValue::new(&mut self.speed)
-                        .speed(0.1)
-                        .range(0.0..=1000.0)
-                        .suffix(" km/h"),
-                )
-                .changed()
-            {
-                changed = Some(2);
-            }
-
-            let pace = if self.speed > 0.0 {
-                60.0 / self.speed
+            let time = f64::from(self.hours) * 3600.0
+                + f64::from(self.minutes) * 60.0
+                + f64::from(self.seconds);
+            let speed = if time > 0.0 && self.distance > 0.0 {
+                (self.distance * 3600.0) / time
             } else {
                 0.0
             };
+            ui.label(format!("{speed:.2} km/h"));
+            // if ui
+            //     .add(
+            //         DragValue::new(&mut self.speed)
+            //             .speed(0.1)
+            //             .range(0.0..=1000.0)
+            //             .suffix(" km/h"),
+            //     )
+            //     .changed()
+            // {
+            //     changed = Some(2);
+            // }
+
+            let pace = if speed > 0.0 { 60.0 / speed } else { 0.0 };
 
             let total_pace_seconds = (pace * 60.0).round() as u32;
             let pace_minutes = total_pace_seconds / 60;
@@ -159,7 +160,6 @@ impl MotionCalculatorApp {
                 ui.label(format!("Pace: {pace_minutes:02}.{pace_seconds:02} min/km"));
             }
         });
-        println!("{:?} {:?}", self.last_changed, changed);
 
         // AUTOMATIC CALCULATION
         if let Some(field) = changed {
@@ -205,15 +205,16 @@ impl MotionCalculatorApp {
                 + f64::from(self.seconds);
 
             if time > 0.0 && self.distance > 0.0 && self.speed > 0.0 {
-                // Pace in minutes per kilometre
-                let pace = 60.0 / self.speed;
-
-                self.rows
-                    .push((time, self.distance, pace, self.speed, false));
+                self.rows.push((time, self.distance, false));
 
                 // Sort by pace (fastest first)
-                self.rows
-                    .sort_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal));
+                self.rows.sort_by(|a, b| {
+                    let a_speed = (a.1 * 3600.0) / a.0;
+                    let b_speed = (b.1 * 3600.0) / b.0;
+                    b_speed
+                        .partial_cmp(&a_speed)
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                });
             }
         }
 
@@ -233,9 +234,14 @@ impl MotionCalculatorApp {
 
                 let mut remove = None;
 
-                for (index, (time, distance, pace, speed, is_default)) in
-                    self.rows.iter().enumerate()
-                {
+                for (index, (time, distance, is_default)) in self.rows.iter().enumerate() {
+                    if *distance <= 0.0 || *time <= 0.0 {
+                        println!("Invalid distance or time");
+                        continue;
+                    }
+
+                    let speed = (distance * 3600.0) / time;
+                    let pace = time / distance / 60.0;
                     let color = if *is_default {
                         Color32::from_rgb(100, 180, 255)
                     } else {
