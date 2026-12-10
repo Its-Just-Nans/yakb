@@ -1,13 +1,15 @@
 //! Yakb app
 
 use bladvak::{
-    BladvakApp, ErrorManager, app::BladvakPanel,
+    BladvakApp, ErrorManager,
+    app::BladvakPanel,
     eframe::{self, egui},
 };
 
 use crate::boat_wind_app::BoatWindApp;
 use crate::coordinates_app::CoordConverterApp;
 use crate::eye_diagram_app::EyeDiagramApp;
+use crate::fft_app::FFTApp;
 use crate::macros::define_animations;
 use crate::motion_calculator_app::MotionCalculatorApp;
 use crate::swr_app::WaveApp;
@@ -50,6 +52,11 @@ define_animations! {
         title: "Motion calculator",
         name: "motion_calculator",
     },
+    /// FFT App
+    FFTApp(FFTApp) {
+        title: "Fast Fourier Transform",
+        name: "fft",
+    }
 }
 
 /// Yakb app

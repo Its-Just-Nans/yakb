@@ -16,12 +16,17 @@
     clippy::complexity,
     clippy::perf
 )]
-#![allow(clippy::multiple_crate_versions)]
+#![allow(
+    clippy::multiple_crate_versions,
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation
+)]
 
 mod app;
 mod boat_wind_app;
 mod coordinates_app;
 mod eye_diagram_app;
+mod fft_app;
 mod macros;
 mod motion_calculator_app;
 mod swr_app;
