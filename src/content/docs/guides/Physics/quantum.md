@@ -12,3 +12,4 @@ title: Quantum Physics
 - <https://collapsedwave.com/>
 - <https://www.youtube.com/watch?v=MMzZv9EepAw> - Mécanique quantique
 - [http://www-reynal.ensea.fr/docs/quantum/poly2013.pdf](http://www-reynal.ensea.fr/docs/quantum/poly2013.pdf)
+- <https://www.southampton.ac.uk/~doug/quantum_physics/index.html>
