@@ -30,9 +30,10 @@ struct LoadedState {
     // #[serde(skip)]
     // pub(crate) texture: Option<egui::TextureHandle>,
     pub(crate) texture_url: String,
-    image_position: egui::Pos2,
     dragging: bool,
     scene_rect: egui::Rect,
+    ruler_position: egui::Pos2,
+    ruler_size: egui::Vec2,
 }
 
 impl Debug for LoadedState {
@@ -46,9 +47,10 @@ impl LoadedState {
         Self {
             texture_url: url,
             // texture: None,
-            image_position: egui::pos2(100.0, 100.0),
             dragging: false,
             scene_rect: egui::Rect::ZERO,
+            ruler_position: egui::pos2(100.0, 100.0),
+            ruler_size: egui::vec2(955.0, 349.0),
         }
     }
     pub(crate) fn show(&mut self, ui: &mut egui::Ui) {
@@ -72,9 +74,8 @@ impl LoadedState {
             .show(ui, &mut self.scene_rect, |ui| {
                 ui.add(Image::new(self.texture_url.clone()));
 
-                let image_size = egui::vec2(1125.0, 359.0);
 
-                let image_rect = egui::Rect::from_min_size(self.image_position, image_size);
+                let image_rect = egui::Rect::from_min_size(self.ruler_position, self.ruler_size);
 
                 let response = ui.allocate_rect(image_rect, egui::Sense::click_and_drag());
                 // Draw the image
@@ -89,7 +90,7 @@ impl LoadedState {
 
                 // Move image while dragging
                 if response.dragged() {
-                    self.image_position += response.drag_delta();
+                    self.ruler_position += response.drag_delta();
                 }
 
                 // Keep the new position and repaint
