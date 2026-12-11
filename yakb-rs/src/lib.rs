@@ -27,6 +27,7 @@ mod boat_wind_app;
 mod coordinates_app;
 mod eye_diagram_app;
 mod fft_app;
+mod hauturier_app;
 mod macros;
 mod motion_calculator_app;
 mod swr_app;

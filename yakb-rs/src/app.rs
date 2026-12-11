@@ -4,12 +4,14 @@ use bladvak::{
     BladvakApp, ErrorManager,
     app::BladvakPanel,
     eframe::{self, egui},
+    egui_extras,
 };
 
 use crate::boat_wind_app::BoatWindApp;
 use crate::coordinates_app::CoordConverterApp;
 use crate::eye_diagram_app::EyeDiagramApp;
 use crate::fft_app::FFTApp;
+use crate::hauturier_app::HauturierApp;
 use crate::macros::define_animations;
 use crate::motion_calculator_app::MotionCalculatorApp;
 use crate::swr_app::WaveApp;
@@ -56,6 +58,10 @@ define_animations! {
     FFTApp(FFTApp) {
         title: "Fast Fourier Transform",
         name: "fft",
+    },
+    HauturierApp(HauturierApp) {
+        title: "Hauturier",
+        name: "hauturier",
     }
 }
 
@@ -73,6 +79,10 @@ impl BladvakApp<'_> for YakbApp {
         _args: &[String],
         _error_manager: &mut bladvak::ErrorManager,
     ) -> Result<Self, bladvak::AppError> {
+        // This is also where you can customize the look and feel of egui using
+        // `cc.egui_ctx.set_visuals` and `cc.egui_ctx.set_fonts`.
+        egui_extras::install_image_loaders(&cc.egui_ctx);
+
         #[cfg(target_arch = "wasm32")]
         {
             if let Some(names) = cc
