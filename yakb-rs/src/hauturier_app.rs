@@ -63,31 +63,40 @@ impl LoadedState {
         //     )
         // });
         // let image = Image::new((image_texture.id(), image_texture.size_vec2()));
-        ui.add(Image::new(self.texture_url.clone()));
-
-        let image_size = egui::vec2(128.0, 128.0);
-
-        let image_rect = egui::Rect::from_min_size(self.image_position, image_size);
-
-        let response = ui.allocate_rect(image_rect, egui::Sense::click_and_drag());
-
-        // Draw the image
-        ui.painter().image(
-            egui::TextureId::default(),
-            image_rect,
-            egui::Rect::EVERYTHING,
-            egui::Color32::WHITE,
-        );
-
-        // Move image while dragging
-        if response.dragged() {
-            self.image_position += response.drag_delta();
+        if self.scene_rect.any_nan() {
+            return;
         }
 
-        // Keep the new position and repaint
-        if response.dragged() {
-            ui.ctx().request_repaint();
-        }
+        egui::Scene::new()
+            .zoom_range(0.0..=f32::INFINITY)
+            .show(ui, &mut self.scene_rect, |ui| {
+                ui.add(Image::new(self.texture_url.clone()));
+
+                let image_size = egui::vec2(1125.0, 359.0);
+
+                let image_rect = egui::Rect::from_min_size(self.image_position, image_size);
+
+                let response = ui.allocate_rect(image_rect, egui::Sense::click_and_drag());
+                // Draw the image
+                ui.painter().image(
+                    egui::TextureId::default(),
+                    image_rect,
+                    egui::Rect::EVERYTHING,
+                    egui::Color32::from_rgba_unmultiplied(255, 255, 255, 50),
+                );
+                let image = Image::new("https://yakb.n4n5.dev/cras.png");
+                image.paint_at(ui, image_rect);
+
+                // Move image while dragging
+                if response.dragged() {
+                    self.image_position += response.drag_delta();
+                }
+
+                // Keep the new position and repaint
+                if response.dragged() {
+                    ui.ctx().request_repaint();
+                }
+            });
     }
 }
 
