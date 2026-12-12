@@ -50,7 +50,7 @@ impl LoadedState {
             dragging: false,
             scene_rect: egui::Rect::ZERO,
             ruler_position: egui::pos2(100.0, 100.0),
-            ruler_size: egui::vec2(955.0, 349.0),
+            ruler_size: egui::vec2(2285.0 / 2.0, 585.0 / 2.0),
         }
     }
     pub(crate) fn show(&mut self, ui: &mut egui::Ui) {
@@ -73,7 +73,6 @@ impl LoadedState {
             .zoom_range(0.0..=f32::INFINITY)
             .show(ui, &mut self.scene_rect, |ui| {
                 ui.add(Image::new(self.texture_url.clone()));
-
 
                 let image_rect = egui::Rect::from_min_size(self.ruler_position, self.ruler_size);
 
