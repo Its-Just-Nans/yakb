@@ -157,7 +157,7 @@ impl LoadedState {
                         .line_segment([tip, tip + egui::vec2(-sign * 4.0, 4.0)], arrow);
 
                     if btn.clicked() {
-                        self.ruler_rotation += sign * step;
+                        self.ruler_rotation = (self.ruler_rotation + sign * step).rem_euclid(360.0);
                     }
                 }
 
