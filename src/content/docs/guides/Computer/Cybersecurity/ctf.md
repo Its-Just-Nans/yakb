@@ -10,6 +10,15 @@ CTF stands for Capture the Flag, a cybersecurity competition where participants 
 - Check the `/proc/${PID}`
 - Check the metadata of the file (Exif)
 - Check for non-deleted files `~/.local/share/Trash/`
+- https://gtfobins.org/ for privilege escalation
+
+## Commands
+
+```sh
+id # show the potential groups
+sudo -l # view the perms
+find / -perm -4000 2>/dev/null # and use gtfobins
+```
 
 ## Windows
 
