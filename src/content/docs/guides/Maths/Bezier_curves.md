@@ -10,4 +10,6 @@ title: Bezier Curves
 
 - 4 points
 
-- https://pomax.github.io/bezierinfo/
+## Links
+
+- <https://pomax.github.io/bezierinfo/>

@@ -4,7 +4,7 @@ title: France
 
 ## Car history
 
-- https://histovec.interieur.gouv.fr/histovec/
+- <https://histovec.interieur.gouv.fr/histovec/>
 
 ## End of contract
 
