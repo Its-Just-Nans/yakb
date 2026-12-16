@@ -36,7 +36,7 @@ struct LoadedState {
     pub(crate) texture_url: String,
     dragging: bool,
     scene_rect: egui::Rect,
-    move_to: Option<MoveTo>,
+    show_enum: Option<ShowEnum>,
     ruler: Ruler,
     lines: Vec<(Pos2, Pos2)>,
 }
@@ -48,10 +48,85 @@ impl Debug for LoadedState {
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, PartialEq)]
-enum MoveTo {
+#[non_exhaustive]
+enum ShowEnum {
     Meridian,
     Parallels,
     Mile,
+    Compass,
+}
+
+pub fn draw_compass(p: &egui::Painter, rect: egui::Rect) {
+    use egui::{Color32, Pos2, Stroke};
+
+    let center = rect.center();
+    let r = rect.width().min(rect.height()) * 0.32;
+
+    let white = Color32::WHITE;
+    let gray = Color32::GRAY;
+
+    // 8 directions
+    for i in 0..8 {
+        let angle = std::f32::consts::TAU * i as f32 / 8.0 - std::f32::consts::FRAC_PI_2;
+
+        let tip = Pos2::new(center.x + r * angle.cos(), center.y + r * angle.sin());
+
+        let base_r = r * 0.12;
+        let side = egui::vec2(-angle.sin(), angle.cos()) * base_r;
+
+        let base = center + egui::vec2(angle.cos(), angle.sin()) * base_r;
+
+        // Alternate black/white compass points
+        let color = if i % 2 == 0 { white } else { gray };
+
+        p.add(egui::Shape::convex_polygon(
+            vec![tip, base + side, center, base - side],
+            color,
+            Stroke::new(1.0, white),
+        ));
+    }
+
+    // Outer circle
+    p.circle_stroke(center, r, Stroke::new(1.5, white));
+
+    // Center circle
+    p.circle_filled(center, r * 0.06, white);
+    // 8 directions
+    for i in 0..8 {
+        let angle = std::f32::consts::TAU * i as f32 / 8.0 - std::f32::consts::FRAC_PI_2;
+
+        let tip = Pos2::new(center.x + r * angle.cos(), center.y + r * angle.sin());
+
+        let base_r = r * 0.12;
+        let side = egui::vec2(-angle.sin(), angle.cos()) * base_r;
+
+        let base = center + egui::vec2(angle.cos(), angle.sin()) * base_r;
+
+        // Alternate black/white compass points
+        let color = if i % 2 == 0 { white } else { gray };
+
+        p.add(egui::Shape::convex_polygon(
+            vec![tip, base + side, center, base - side],
+            color,
+            Stroke::new(1.0, white),
+        ));
+    }
+
+    for i in 0..8 {
+        let degrees = i * 45;
+
+        let angle = std::f32::consts::TAU * i as f32 / 8.0 - std::f32::consts::FRAC_PI_2;
+
+        let pos = center + egui::vec2(angle.cos(), angle.sin()) * (r * 1.18);
+
+        p.text(
+            pos,
+            egui::Align2::CENTER_CENTER,
+            format!("{degrees}°"),
+            egui::FontId::proportional(14.0),
+            white,
+        );
+    }
 }
 
 pub fn draw_earth_diagram(p: &egui::Painter, rect: egui::Rect) {
@@ -201,7 +276,7 @@ pub fn draw_parallels(p: &egui::Painter, c: egui::Pos2, r: f32) {
 impl LoadedState {
     fn from_url(url: String) -> Self {
         Self {
-            move_to: None,
+            show_enum: None,
             texture_url: url,
             // texture: None,
             dragging: false,
@@ -265,8 +340,8 @@ impl LoadedState {
 
                     *rect = (a, b);
                 }
-                match self.move_to {
-                    Some(MoveTo::Meridian) => {
+                match self.show_enum {
+                    Some(ShowEnum::Meridian) => {
                         for x in [133.0, 241.0, 350.0, 458.0, 567.0, 675.0, 784.0, 892.0] {
                             let a = Pos2::new(x, 30.0);
                             let b = Pos2::new(x, 678.0);
@@ -277,7 +352,7 @@ impl LoadedState {
                             );
                         }
                     }
-                    Some(MoveTo::Parallels) => {
+                    Some(ShowEnum::Parallels) => {
                         for y in [55.0, 214.0, 374.0, 534.0] {
                             let a = Pos2::new(24.0, y);
                             let b = Pos2::new(973.0, y);
@@ -288,12 +363,12 @@ impl LoadedState {
                             );
                         }
                     }
-                    Some(MoveTo::Mile) => {
+                    Some(ShowEnum::Mile) => {
                         let a = Pos2::new(21.0, 214.5);
                         let b = Pos2::new(21.0, 246.5);
                         painter.line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::RED));
                     }
-                    None => {}
+                    _ => {}
                 }
             });
         ui_settings(ui, |ui| {
@@ -323,41 +398,49 @@ impl LoadedState {
                 ui.horizontal(|ui| {
                     ui.label("Show");
                     egui::ComboBox::new(Id::unique("combox_box"), "")
-                        .selected_text(format!("{:?}", self.move_to))
+                        .selected_text(format!("{:?}", self.show_enum))
                         .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut self.move_to, None, "Nothing");
+                            ui.selectable_value(&mut self.show_enum, None, "Nothing");
                             ui.selectable_value(
-                                &mut self.move_to,
-                                Some(MoveTo::Meridian),
+                                &mut self.show_enum,
+                                Some(ShowEnum::Compass),
+                                "Compass",
+                            );
+                            ui.selectable_value(
+                                &mut self.show_enum,
+                                Some(ShowEnum::Meridian),
                                 "Meridians",
                             );
                             ui.selectable_value(
-                                &mut self.move_to,
-                                Some(MoveTo::Parallels),
+                                &mut self.show_enum,
+                                Some(ShowEnum::Parallels),
                                 "Parallels",
                             );
-                            ui.selectable_value(&mut self.move_to, Some(MoveTo::Mile), "Mile");
+                            ui.selectable_value(&mut self.show_enum, Some(ShowEnum::Mile), "Mile");
                         });
                 });
             });
-            if let Some(mv) = &self.move_to {
+            if let Some(s) = &self.show_enum {
                 let size = egui::vec2(200.0, 200.0);
                 let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
                 let center = response.rect.center();
                 let radius = response.rect.width().min(response.rect.height()) / 3.0;
-                match mv {
-                    MoveTo::Parallels => {
+                match s {
+                    ShowEnum::Parallels => {
                         ui.label("Parallels are same NOT length");
                         draw_parallels(&painter, center, radius);
                     }
-                    MoveTo::Meridian => {
+                    ShowEnum::Meridian => {
                         ui.label("Meridians are same length");
                         draw_meridians(&painter, center, radius);
                     }
-                    MoveTo::Mile => {
+                    ShowEnum::Mile => {
                         ui.label("Nautical mile are the unit of the map");
                         ui.label("1 nautical mile = 1.852 km");
                         draw_earth_diagram(ui.painter(), response.rect);
+                    }
+                    ShowEnum::Compass => {
+                        draw_compass(&painter, response.rect);
                     }
                 }
             }
