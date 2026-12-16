@@ -289,8 +289,8 @@ impl LoadedState {
                         }
                     }
                     Some(MoveTo::Mile) => {
-                        let a = Pos2::new(21.0, 214.0);
-                        let b = Pos2::new(21.0, 231.0);
+                        let a = Pos2::new(21.0, 214.5);
+                        let b = Pos2::new(21.0, 246.5);
                         painter.line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::RED));
                     }
                     None => {}
