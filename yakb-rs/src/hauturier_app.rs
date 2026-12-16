@@ -3,7 +3,8 @@
 use std::fmt::Debug;
 
 use bladvak::ErrorManager;
-use bladvak::eframe::egui::{self, Color32, Frame, Image, TextBuffer};
+use bladvak::eframe::egui::collapsing_header::CollapsingState;
+use bladvak::eframe::egui::{self, Color32, DragValue, Frame, Id, Image, Pos2, TextBuffer};
 
 use crate::hauturier_app::AppState::Loaded;
 use crate::utils::ui_settings;
@@ -13,10 +14,12 @@ pub(crate) struct HauturierApp {
     inner: AppState,
 }
 
+const IMAGE_URL: &str = "https://pngup.com/LetD/map-max-resolution.png";
+
 impl Default for HauturierApp {
     fn default() -> Self {
         Self {
-            inner: AppState::Start("https://i.ibb.co/cXkPFxkp/map-max-resolution.jpg".to_string()),
+            inner: AppState::Start(IMAGE_URL.to_string()),
         }
     }
 }
@@ -33,10 +36,9 @@ struct LoadedState {
     pub(crate) texture_url: String,
     dragging: bool,
     scene_rect: egui::Rect,
-    ruler_position: egui::Pos2,
-    ruler_size: egui::Vec2,
-    ruler_rotation: f32,
-    ruler_bg: Color32,
+    move_to: Option<MoveTo>,
+    ruler: Ruler,
+    lines: Vec<(Pos2, Pos2)>,
 }
 
 impl Debug for LoadedState {
@@ -45,17 +47,167 @@ impl Debug for LoadedState {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize, Debug, PartialEq)]
+enum MoveTo {
+    Meridian,
+    Parallels,
+    Mile,
+}
+
+pub fn draw_earth_diagram(p: &egui::Painter, rect: egui::Rect) {
+    use egui::{Color32, Pos2, Stroke, Vec2};
+
+    let center = rect.center();
+    let r = rect.width().min(rect.height()) * 0.43;
+    let color = Color32::WHITE;
+    let stroke = Stroke::new(1.8, color);
+
+    // Coordinates: angle in radians, 0 = right, PI/2 = up
+    let point = |angle: f32, radius: f32| {
+        Pos2::new(
+            center.x + radius * angle.cos(),
+            center.y - radius * angle.sin(),
+        )
+    };
+
+    // Earth circle
+    p.circle_stroke(center, r, stroke);
+
+    // Equator
+    p.line_segment(
+        [center - Vec2::X * r * 1.15, center + Vec2::X * r * 1.15],
+        stroke,
+    );
+
+    // North-South axis
+    p.line_segment(
+        [center - Vec2::Y * r * 1.15, center + Vec2::Y * r * 1.15],
+        stroke,
+    );
+    let font = egui::FontId::proportional(10.0);
+
+    // North pole
+    p.text(
+        Pos2::new(center.x + r * 0.5, center.y - r - 10.0),
+        egui::Align2::CENTER_CENTER,
+        "North pole",
+        font.clone(),
+        color,
+    );
+
+    // Equator label
+    p.text(
+        center - Vec2::X * r * 0.65 + Vec2::Y * 10.0,
+        egui::Align2::CENTER_CENTER,
+        "Equator",
+        font.clone(),
+        color,
+    );
+
+    // Two close meridians (illustrative angular separation)
+    let a1 = 2.08;
+    let a2 = 2.17;
+
+    p.line_segment([center, point(a1, r * 1.12)], stroke);
+    p.line_segment([center, point(a2, r * 1.12)], stroke);
+
+    // 1852 m label
+    p.text(
+        point(a2, r * 1.28),
+        egui::Align2::CENTER_CENTER,
+        "1852 m",
+        font.clone(),
+        color,
+    );
+
+    // 1°/60 label
+    p.text(
+        point(a1, r * 0.78) + Vec2::new(15.0, -15.0),
+        egui::Align2::CENTER_CENTER,
+        "1°/60",
+        font.clone(),
+        color,
+    );
+
+    // 10,000 km label
+    p.text(
+        point(2.65, r * 1.08),
+        egui::Align2::CENTER_CENTER,
+        "10,000 km",
+        font.clone(),
+        color,
+    );
+
+    // 90 degree arc
+    let arc: Vec<Pos2> = (0..=30)
+        .map(|i| {
+            let angle = std::f32::consts::FRAC_PI_2 + std::f32::consts::FRAC_PI_2 * i as f32 / 30.0;
+            point(angle, r * 0.25)
+        })
+        .collect();
+
+    p.add(egui::Shape::line(arc, stroke));
+
+    p.text(
+        center + Vec2::new(-r * 0.30, -r * 0.15),
+        egui::Align2::CENTER_CENTER,
+        "90°",
+        font.clone(),
+        color,
+    );
+}
+
+pub fn draw_meridians(p: &egui::Painter, c: egui::Pos2, r: f32) {
+    for i in 0..12 {
+        let lon = std::f32::consts::PI * i as f32 / 12.0;
+        let points: Vec<_> = (0..=50)
+            .map(|j| {
+                let lat = -std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * j as f32 / 50.0;
+
+                egui::pos2(c.x + r * lon.cos() * lat.cos(), c.y - r * lat.sin())
+            })
+            .collect();
+
+        p.add(egui::Shape::line(
+            points,
+            egui::Stroke::new(1.0, egui::Color32::LIGHT_RED),
+        ));
+    }
+
+    p.circle_stroke(c, r, egui::Stroke::new(2.0, egui::Color32::WHITE));
+}
+
+pub fn draw_parallels(p: &egui::Painter, c: egui::Pos2, r: f32) {
+    for i in 1..12 {
+        let lat = -std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * i as f32 / 12.0;
+
+        let points: Vec<_> = (0..=100)
+            .map(|j| {
+                let lon = 2.0 * std::f32::consts::PI * j as f32 / 100.0;
+
+                egui::pos2(c.x + r * lat.cos() * lon.cos(), c.y - r * lat.sin())
+            })
+            .collect();
+
+        p.add(egui::Shape::line(
+            points,
+            egui::Stroke::new(1.0, egui::Color32::DARK_GREEN),
+        ));
+    }
+
+    p.circle_stroke(c, r, egui::Stroke::new(2.0, egui::Color32::WHITE));
+}
+
 impl LoadedState {
     fn from_url(url: String) -> Self {
         Self {
+            move_to: None,
             texture_url: url,
             // texture: None,
             dragging: false,
             scene_rect: egui::Rect::ZERO,
-            ruler_position: egui::pos2(100.0, 100.0),
-            ruler_size: egui::vec2(2285.0 / 4.0, 585.0 / 4.0),
-            ruler_rotation: 0.0,
-            ruler_bg: egui::Color32::from_rgba_unmultiplied(255, 255, 255, 50),
+            ruler: Ruler::default(),
+            lines: Vec::new(),
         }
     }
 
@@ -80,110 +232,175 @@ impl LoadedState {
             .zoom_range(0.0..=f32::INFINITY)
             .show(ui, &mut self.scene_rect, |ui| {
                 ui.add(Image::new(self.texture_url.clone()));
+                self.ruler.ui(ui);
+                let painter = ui.painter();
 
-                let image_rect = egui::Rect::from_min_size(self.ruler_position, self.ruler_size);
+                for (i, rect) in self.lines.iter_mut().enumerate() {
+                    let id = ui.scope_id().with(i);
 
-                let response = ui.allocate_rect(image_rect, egui::Sense::click_and_drag());
-                let center = image_rect.center();
-                let rot = egui::emath::Rot2::from_angle(self.ruler_rotation);
-                let half = self.ruler_size / 2.0;
+                    let mut a = rect.0;
+                    let mut b = rect.1;
 
-                let corners: Vec<egui::Pos2> = [
-                    egui::vec2(-half.x, -half.y),
-                    egui::vec2(half.x, -half.y),
-                    egui::vec2(half.x, half.y),
-                    egui::vec2(-half.x, half.y),
-                ]
-                .iter()
-                .map(|c| center + rot * *c)
-                .collect();
+                    // Start handle
+                    let ra = egui::Rect::from_center_size(a, egui::vec2(12.0, 12.0));
+                    let rb = egui::Rect::from_center_size(b, egui::vec2(12.0, 12.0));
 
-                // Rotated background
-                ui.painter().add(egui::Shape::convex_polygon(
-                    corners,
-                    self.ruler_bg,
-                    egui::Stroke::NONE,
-                ));
-                let image = Image::new("https://yakb.n4n5.dev/cras.png");
-                image
-                    .rotate(self.ruler_rotation, egui::Vec2::splat(0.5))
-                    .paint_at(ui, image_rect);
+                    let resp_a = ui.interact(ra, id.with("a"), egui::Sense::drag());
+                    let resp_b = ui.interact(rb, id.with("b"), egui::Sense::drag());
 
-                let center = image_rect.center();
-                let rot = egui::emath::Rot2::from_angle(self.ruler_rotation);
-                let white = egui::Color32::WHITE;
-
-                // Cross at the center (rotates with the ruler)
-                let arm = 8.0;
-                let cross = egui::Stroke::new(2.0, white);
-                for dir in [egui::vec2(arm, 0.0), egui::vec2(0.0, arm)] {
-                    ui.painter()
-                        .line_segment([center - rot * dir, center + rot * dir], cross);
-                }
-
-                // Two rotate buttons on each side of the cross, along the ruler axis
-                let step = 1.0_f32.to_radians();
-                let btn_radius = 12.0;
-                let offset = 30.0;
-
-                for sign in [-1.0_f32, 1.0] {
-                    let pos = center + rot * egui::vec2(sign * offset, 0.0);
-                    let btn_rect =
-                        egui::Rect::from_center_size(pos, egui::Vec2::splat(btn_radius * 2.0));
-                    let btn = ui.interact(
-                        btn_rect,
-                        ui.scope_id().with(("ruler_rot_btn", sign as i32)),
-                        egui::Sense::click(),
-                    );
-
-                    // Circle
-                    let fill = if btn.hovered() {
-                        egui::Color32::from_black_alpha(200)
-                    } else {
-                        egui::Color32::from_black_alpha(130)
-                    };
-                    ui.painter()
-                        .circle(pos, btn_radius, fill, egui::Stroke::new(1.5, white));
-
-                    // Arrow inside the circle (screen-space: left = decrease, right = increase)
-                    let s = sign * 5.0;
-                    let arrow = egui::Stroke::new(2.0, white);
-                    let tip = pos + egui::vec2(s, 0.0);
-                    ui.painter()
-                        .line_segment([pos - egui::vec2(s, 0.0), tip], arrow);
-                    ui.painter()
-                        .line_segment([tip, tip + egui::vec2(-sign * 4.0, -4.0)], arrow);
-                    ui.painter()
-                        .line_segment([tip, tip + egui::vec2(-sign * 4.0, 4.0)], arrow);
-
-                    if btn.clicked() {
-                        self.ruler_rotation =
-                            (self.ruler_rotation + sign * step).rem_euclid(std::f32::consts::TAU);
+                    if resp_a.dragged() {
+                        a += resp_a.drag_delta();
                     }
-                }
 
-                // Move image while dragging
-                if response.dragged() {
-                    self.ruler_position += response.drag_delta();
-                }
+                    if resp_b.dragged() {
+                        b += resp_b.drag_delta();
+                    }
 
-                // Keep the new position and repaint
-                if response.dragged() {
-                    ui.ctx().request_repaint();
+                    // Draw line
+                    painter.line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::LIGHT_BLUE));
+
+                    // Draw handles
+                    painter.circle_filled(a, 6.0, egui::Color32::GREEN);
+                    painter.circle_filled(b, 6.0, egui::Color32::RED);
+
+                    *rect = (a, b);
+                }
+                match self.move_to {
+                    Some(MoveTo::Meridian) => {
+                        for x in [133.0, 241.0, 350.0, 458.0, 567.0, 675.0, 784.0, 892.0] {
+                            let a = Pos2::new(x, 30.0);
+                            let b = Pos2::new(x, 678.0);
+
+                            painter.line_segment(
+                                [a, b],
+                                egui::Stroke::new(2.0, egui::Color32::LIGHT_RED),
+                            );
+                        }
+                    }
+                    Some(MoveTo::Parallels) => {
+                        for y in [55.0, 214.0, 374.0, 534.0] {
+                            let a = Pos2::new(24.0, y);
+                            let b = Pos2::new(973.0, y);
+
+                            painter.line_segment(
+                                [a, b],
+                                egui::Stroke::new(2.0, egui::Color32::DARK_GREEN),
+                            );
+                        }
+                    }
+                    Some(MoveTo::Mile) => {
+                        let a = Pos2::new(21.0, 214.0);
+                        let b = Pos2::new(21.0, 231.0);
+                        painter.line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::RED));
+                    }
+                    None => {}
                 }
             });
         ui_settings(ui, |ui| {
             ui.collapsing("Menu", |ui| {
-                ui.horizontal(|ui| {
-                    ui.label("Ruler");
-                    ui.button("⟳").clicked().then(|| {
-                        *self = LoadedState::from_url(self.texture_url.take());
-                    });
+                self.ruler.ui_settings(ui);
+                ui.collapsing("Lines", |ui| {
+                    let mut index_to_remove = None;
+                    for (idx, one_line) in self.lines.iter_mut().enumerate() {
+                        ui.horizontal(|ui| {
+                            ui.add(DragValue::new(&mut one_line.0.x));
+                            ui.add(DragValue::new(&mut one_line.0.y));
+                            ui.add(DragValue::new(&mut one_line.1.x));
+                            ui.add(DragValue::new(&mut one_line.1.y));
+                            if ui.button("x").clicked() {
+                                index_to_remove = Some(idx);
+                            }
+                        });
+                    }
+                    if let Some(i) = index_to_remove {
+                        self.lines.remove(i);
+                    }
+                    if ui.button("Add one").clicked() {
+                        self.lines
+                            .push((Pos2::new(0.0, 0.0), Pos2::new(100.0, 100.0)));
+                    }
                 });
                 ui.horizontal(|ui| {
+                    ui.label("Show");
+                    egui::ComboBox::new(Id::unique("combox_box"), "")
+                        .selected_text(format!("{:?}", self.move_to))
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut self.move_to, None, "Nothing");
+                            ui.selectable_value(
+                                &mut self.move_to,
+                                Some(MoveTo::Meridian),
+                                "Meridians",
+                            );
+                            ui.selectable_value(
+                                &mut self.move_to,
+                                Some(MoveTo::Parallels),
+                                "Parallels",
+                            );
+                            ui.selectable_value(&mut self.move_to, Some(MoveTo::Mile), "Mile");
+                        });
+                });
+            });
+            if let Some(mv) = &self.move_to {
+                let size = egui::vec2(200.0, 200.0);
+                let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
+                let center = response.rect.center();
+                let radius = response.rect.width().min(response.rect.height()) / 3.0;
+                match mv {
+                    MoveTo::Parallels => {
+                        ui.label("Parallels are same NOT length");
+                        draw_parallels(&painter, center, radius);
+                    }
+                    MoveTo::Meridian => {
+                        ui.label("Meridians are same length");
+                        draw_meridians(&painter, center, radius);
+                    }
+                    MoveTo::Mile => {
+                        ui.label("Nautical mile are the unit of the map");
+                        ui.label("1 nautical mile = 1.852 km");
+                        draw_earth_diagram(ui.painter(), response.rect);
+                    }
+                }
+            }
+        });
+    }
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct Ruler {
+    show: bool,
+    position: egui::Pos2,
+    size: egui::Vec2,
+    rotation: f32,
+    bg: Color32,
+}
+
+impl Default for Ruler {
+    fn default() -> Self {
+        Self {
+            show: false,
+            position: egui::pos2(100.0, 100.0),
+            size: egui::vec2(2285.0 / 4.0, 585.0 / 4.0),
+            rotation: 0.0,
+            bg: egui::Color32::from_rgba_unmultiplied(255, 255, 255, 50),
+        }
+    }
+}
+
+impl Ruler {
+    fn ui_settings(&mut self, ui: &mut egui::Ui) {
+        CollapsingState::load_with_default_open(ui.ctx(), Id::unique("ruler_options"), false)
+            .show_header(ui, |ui| {
+                ui.checkbox(&mut self.show, "");
+                ui.label("Ruler");
+                ui.button("⟳").clicked().then(|| {
+                    *self = Self::default();
+                });
+            })
+            .body(|ui| {
+                ui.horizontal(|ui| {
                     ui.label("Dimensions");
-                    let old_width = self.ruler_size.x;
-                    let mut width = self.ruler_size.x;
+                    let old_width = self.size.x;
+                    let mut width = self.size.x;
                     let response = ui.add(
                         egui::DragValue::new(&mut width)
                             .speed(1.0)
@@ -196,29 +413,131 @@ impl LoadedState {
                         } else {
                             1.0
                         };
-                        self.ruler_size = egui::vec2(width, self.ruler_size.y * scale);
+                        self.size = egui::vec2(width, self.size.y * scale);
                     }
-
-                    ui.label(format!("x {:.1}", self.ruler_size.y));
+                    ui.label(format!("x {:.1}", self.size.y));
                 });
                 ui.horizontal(|ui| {
                     ui.label("Rotation:");
 
-                    let mut deg = self.ruler_rotation.to_degrees();
+                    let mut deg = self.rotation.to_degrees();
                     if ui
                         .add(egui::Slider::new(&mut deg, 0.0..=360.0).suffix("°"))
                         .changed()
                     {
-                        self.ruler_rotation = deg.to_radians();
+                        self.rotation = deg.to_radians();
                     }
                 });
                 ui.horizontal(|ui| {
                     ui.label("Back color:");
 
-                    ui.color_edit_button_srgba(&mut self.ruler_bg);
+                    ui.color_edit_button_srgba(&mut self.bg);
                 });
             });
-        });
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        if self.show {
+            let image_rect = egui::Rect::from_min_size(self.position, self.size);
+
+            let response = ui.allocate_rect(image_rect, egui::Sense::click_and_drag());
+            let center = image_rect.center();
+            let rot = egui::emath::Rot2::from_angle(self.rotation);
+            let half = self.size / 2.0;
+
+            let corners: Vec<egui::Pos2> = [
+                egui::vec2(-half.x, -half.y),
+                egui::vec2(half.x, -half.y),
+                egui::vec2(half.x, half.y),
+                egui::vec2(-half.x, half.y),
+            ]
+            .iter()
+            .map(|c| center + rot * *c)
+            .collect();
+
+            // Rotated background
+            ui.painter().add(egui::Shape::convex_polygon(
+                corners,
+                self.bg,
+                egui::Stroke::NONE,
+            ));
+            let image = Image::new("https://yakb.n4n5.dev/cras.png");
+            image
+                .rotate(self.rotation, egui::Vec2::splat(0.5))
+                .paint_at(ui, image_rect);
+
+            let center = image_rect.center();
+            let rot = egui::emath::Rot2::from_angle(self.rotation);
+            let white = egui::Color32::WHITE;
+
+            // Cross at the center (rotates with the ruler)
+            let arm = 8.0;
+            let cross = egui::Stroke::new(2.0, white);
+            for dir in [egui::vec2(arm, 0.0), egui::vec2(0.0, arm)] {
+                ui.painter()
+                    .line_segment([center - rot * dir, center + rot * dir], cross);
+            }
+
+            // Two rotate buttons on each side of the cross, along the ruler axis
+            let step = 1.0_f32.to_radians();
+            let btn_radius = 12.0;
+            let offset = 30.0;
+
+            for sign in [-1.0_f32, 1.0] {
+                let pos = center + rot * egui::vec2(sign * offset, 0.0);
+                let btn_rect =
+                    egui::Rect::from_center_size(pos, egui::Vec2::splat(btn_radius * 2.0));
+                let btn = ui.interact(
+                    btn_rect,
+                    ui.scope_id().with(("ruler_rot_btn", sign as i32)),
+                    egui::Sense::click(),
+                );
+
+                // Circle
+                let fill = if btn.hovered() {
+                    egui::Color32::from_black_alpha(200)
+                } else {
+                    egui::Color32::from_black_alpha(130)
+                };
+                ui.painter()
+                    .circle(pos, btn_radius, fill, egui::Stroke::new(1.5, white));
+
+                // Arrow inside the circle (screen-space: left = decrease, right = increase)
+
+                let s = sign * 10.0;
+                let arrow = egui::Stroke::new(2.0, white);
+
+                let p1 = pos + egui::vec2(-7.0 * sign, 7.0);
+                let p2 = p1 + egui::vec2(0.0, -10.0);
+                let p3 = p2 + egui::vec2(s, 0.0);
+                let p4 = p3 + egui::vec2(0.0, 10.0);
+
+                let painter = ui.painter();
+
+                // Three bars
+                painter.line_segment([p1, p2], arrow);
+                painter.line_segment([p2, p3], arrow);
+                painter.line_segment([p3, p4], arrow);
+
+                // Larger arrow tip
+                painter.line_segment([p4, p4 + egui::vec2(-6.0, -7.0)], arrow);
+                painter.line_segment([p4, p4 + egui::vec2(6.0, -7.0)], arrow);
+
+                if btn.clicked() {
+                    self.rotation = (self.rotation + sign * step).rem_euclid(std::f32::consts::TAU);
+                }
+            }
+
+            // Move image while dragging
+            if response.dragged() {
+                self.position += response.drag_delta();
+            }
+
+            // Keep the new position and repaint
+            if response.dragged() {
+                ui.ctx().request_repaint();
+            }
+        }
     }
 }
 

@@ -70,7 +70,7 @@ pub(crate) fn ui_settings(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui
     };
     egui::Area::new(ui.scope_id().with("scene_settings"))
         .fixed_pos(panel_top_left)
-        .order(egui::Order::Foreground)
+        .order(egui::Order::Middle)
         .show(ui.ctx(), |ui| {
             let response = egui::Frame::NONE
                 .fill(background_color)
