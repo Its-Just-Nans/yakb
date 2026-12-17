@@ -4,7 +4,7 @@ use std::fmt::Debug;
 
 use bladvak::ErrorManager;
 use bladvak::eframe::egui::collapsing_header::CollapsingState;
-use bladvak::eframe::egui::{self, Color32, DragValue, Frame, Id, Image, Pos2, TextBuffer};
+use bladvak::eframe::egui::{self, Color32, DragValue, Frame, Id, Image, Pos2, Vec2};
 
 use crate::hauturier_app::AppState::Loaded;
 use crate::utils::ui_settings;
@@ -14,12 +14,27 @@ pub(crate) struct HauturierApp {
     inner: AppState,
 }
 
-const IMAGE_URL: &str = "https://pngup.com/LetD/map-max-resolution.png";
+const IMAGE_URL: (&str, Pos2, f32, f32, f32, f32) = (
+    "https://pngup.com/LetD/map-max-resolution.png",
+    Pos2::new(24.0, 31.0),
+    1.0,
+    1.0,
+    948.0,
+    648.0,
+);
+const IMAGE_URL_2: (&str, Pos2, f32, f32, f32, f32) = (
+    "https://pngup.com/aSyp/hauturier.jpg",
+    Pos2::new(32.0, 40.0),
+    0.987,
+    0.987,
+    936.0,
+    638.0,
+);
 
 impl Default for HauturierApp {
     fn default() -> Self {
         Self {
-            inner: AppState::Start(IMAGE_URL.to_string()),
+            inner: AppState::Start(String::new()),
         }
     }
 }
@@ -34,6 +49,7 @@ struct LoadedState {
     // #[serde(skip)]
     // pub(crate) texture: Option<egui::TextureHandle>,
     pub(crate) texture_url: String,
+    coords: (Pos2, f32, f32, f32, f32),
     dragging: bool,
     scene_rect: egui::Rect,
     show_enum: Option<ShowEnum>,
@@ -274,10 +290,11 @@ pub fn draw_parallels(p: &egui::Painter, c: egui::Pos2, r: f32) {
 }
 
 impl LoadedState {
-    fn from_url(url: String) -> Self {
+    fn from_data((url, pos, x, y, width, height): (&str, Pos2, f32, f32, f32, f32)) -> Self {
         Self {
             show_enum: None,
-            texture_url: url,
+            texture_url: url.to_string(),
+            coords: (pos, x, y, width, height),
             // texture: None,
             dragging: false,
             scene_rect: egui::Rect::ZERO,
@@ -342,9 +359,9 @@ impl LoadedState {
                 }
                 match self.show_enum {
                     Some(ShowEnum::Meridian) => {
-                        for x in [133.0, 241.0, 350.0, 458.0, 567.0, 675.0, 784.0, 892.0] {
-                            let a = Pos2::new(x, 30.0);
-                            let b = Pos2::new(x, 678.0);
+                        for x in [109.0, 218.0, 326.0, 434.0, 543.0, 651.0, 759.0, 868.0] {
+                            let a = self.coords.0 + Vec2::new(self.coords.1 * x, 0.0);
+                            let b = self.coords.0 + Vec2::new(self.coords.1 * x, self.coords.4);
 
                             painter.line_segment(
                                 [a, b],
@@ -353,9 +370,9 @@ impl LoadedState {
                         }
                     }
                     Some(ShowEnum::Parallels) => {
-                        for y in [55.0, 214.0, 374.0, 534.0] {
-                            let a = Pos2::new(24.0, y);
-                            let b = Pos2::new(973.0, y);
+                        for y in [23.0, 183.0, 343.0, 502.0] {
+                            let a = self.coords.0 + Vec2::new(0.0, self.coords.2 * y);
+                            let b = self.coords.0 + Vec2::new(self.coords.3, self.coords.2 * y);
 
                             painter.line_segment(
                                 [a, b],
@@ -374,6 +391,25 @@ impl LoadedState {
         ui_settings(ui, |ui| {
             ui.collapsing("Menu", |ui| {
                 self.ruler.ui_settings(ui);
+                ui.collapsing("Map settings", |ui| {
+                    ui.horizontal(|ui| {
+                        ui.horizontal(|ui| {
+                            ui.label("Pos min");
+                            ui.add(DragValue::new(&mut self.coords.0.x));
+                            ui.add(DragValue::new(&mut self.coords.0.y));
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label("Scale");
+                            ui.add(DragValue::new(&mut self.coords.1));
+                            ui.add(DragValue::new(&mut self.coords.2));
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label("Pos max");
+                            ui.add(DragValue::new(&mut self.coords.3));
+                            ui.add(DragValue::new(&mut self.coords.4));
+                        });
+                    });
+                });
                 ui.collapsing("Lines", |ui| {
                     let mut index_to_remove = None;
                     for (idx, one_line) in self.lines.iter_mut().enumerate() {
@@ -629,16 +665,40 @@ impl HauturierApp {
         egui::CentralPanel::default()
             .frame(Frame::NONE)
             .show(ui, |ui| match &mut self.inner {
-            AppState::Start(url) => {
-                ui.label("You should load the map image from an URL. This may crash the app (only works on windows)");
-                ui.text_edit_singleline(url);
-                if ui.button("Load").clicked() {
-                    self.inner = Loaded(LoadedState::from_url(url.take()));
+                AppState::Start(custom_url) => {
+                    let mut data = None;
+                    ui.label("You should load the map image from an URL");
+                    ui.separator();
+                    ui.label("Full resolution map, takes a lot a memory, may crash on phone");
+                    ui.horizontal(|ui| {
+                        ui.label(IMAGE_URL.0);
+                        if ui.button("Load").clicked() {
+                            data = Some(IMAGE_URL);
+                        }
+                    });
+                    ui.separator();
+                    ui.label("Low resolution map");
+                    ui.horizontal(|ui| {
+                        ui.label(IMAGE_URL_2.0);
+                        if ui.button("Load").clicked() {
+                            data = Some(IMAGE_URL_2);
+                        }
+                    });
+                    ui.separator();
+                    ui.label("Custom URL (you will need to scale it)");
+                    ui.horizontal(|ui| {
+                        ui.text_edit_singleline(custom_url);
+                        if ui.button("Load").clicked() {
+                            data = Some((custom_url, Pos2::new(0.0, 0.0), 0.0, 0.0, 0.0, 0.0));
+                        }
+                    });
+                    if let Some(u) = data {
+                        self.inner = Loaded(LoadedState::from_data(u));
+                    }
                 }
-            }
-            AppState::Loaded(s) => {
-                s.show(ui);
-            }
-        });
+                AppState::Loaded(s) => {
+                    s.show(ui);
+                }
+            });
     }
 }
