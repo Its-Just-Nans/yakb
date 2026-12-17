@@ -14,21 +14,17 @@ pub(crate) struct HauturierApp {
     inner: AppState,
 }
 
-const IMAGE_URL: (&str, Pos2, f32, f32, f32, f32) = (
+const IMAGE_URL: (&str, Pos2, Vec2, Vec2) = (
     "https://pngup.com/LetD/map-max-resolution.png",
     Pos2::new(24.0, 31.0),
-    1.0,
-    1.0,
-    948.0,
-    648.0,
+    Vec2::new(1.0, 1.0),
+    Vec2::new(948.0, 648.0),
 );
-const IMAGE_URL_2: (&str, Pos2, f32, f32, f32, f32) = (
+const IMAGE_URL_2: (&str, Pos2, Vec2, Vec2) = (
     "https://pngup.com/aSyp/hauturier.jpg",
     Pos2::new(32.0, 40.0),
-    0.987,
-    0.987,
-    936.0,
-    638.0,
+    Vec2::new(0.987, 0.987),
+    Vec2::new(936.0, 638.0),
 );
 
 impl Default for HauturierApp {
@@ -49,7 +45,7 @@ struct LoadedState {
     // #[serde(skip)]
     // pub(crate) texture: Option<egui::TextureHandle>,
     pub(crate) texture_url: String,
-    coords: (Pos2, f32, f32, f32, f32),
+    coords: (Pos2, Vec2, Vec2),
     dragging: bool,
     scene_rect: egui::Rect,
     show_enum: Option<ShowEnum>,
@@ -290,11 +286,11 @@ pub fn draw_parallels(p: &egui::Painter, c: egui::Pos2, r: f32) {
 }
 
 impl LoadedState {
-    fn from_data((url, pos, x, y, width, height): (&str, Pos2, f32, f32, f32, f32)) -> Self {
+    fn from_data((url, pos, scale, vec): (&str, Pos2, Vec2, Vec2)) -> Self {
         Self {
             show_enum: None,
             texture_url: url.to_string(),
-            coords: (pos, x, y, width, height),
+            coords: (pos, scale, vec),
             // texture: None,
             dragging: false,
             scene_rect: egui::Rect::ZERO,
@@ -360,8 +356,8 @@ impl LoadedState {
                 match self.show_enum {
                     Some(ShowEnum::Meridian) => {
                         for x in [109.0, 218.0, 326.0, 434.0, 543.0, 651.0, 759.0, 868.0] {
-                            let a = self.coords.0 + Vec2::new(self.coords.1 * x, 0.0);
-                            let b = self.coords.0 + Vec2::new(self.coords.1 * x, self.coords.4);
+                            let a = self.coords.0 + Vec2::new(self.coords.1.x * x, 0.0);
+                            let b = self.coords.0 + Vec2::new(self.coords.1.x * x, self.coords.2.y);
 
                             painter.line_segment(
                                 [a, b],
@@ -371,8 +367,8 @@ impl LoadedState {
                     }
                     Some(ShowEnum::Parallels) => {
                         for y in [23.0, 183.0, 343.0, 502.0] {
-                            let a = self.coords.0 + Vec2::new(0.0, self.coords.2 * y);
-                            let b = self.coords.0 + Vec2::new(self.coords.3, self.coords.2 * y);
+                            let a = self.coords.0 + Vec2::new(0.0, self.coords.1.y * y);
+                            let b = self.coords.0 + Vec2::new(self.coords.2.x, self.coords.1.y * y);
 
                             painter.line_segment(
                                 [a, b],
@@ -381,8 +377,8 @@ impl LoadedState {
                         }
                     }
                     Some(ShowEnum::Mile) => {
-                        let a = Pos2::new(21.0, 214.5);
-                        let b = Pos2::new(21.0, 246.5);
+                        let a = self.coords.0 + Vec2::new(-2.0, self.coords.1.y * 183.5);
+                        let b = self.coords.0 + Vec2::new(-2.0, self.coords.1.y * 215.5);
                         painter.line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::RED));
                     }
                     _ => {}
@@ -400,13 +396,13 @@ impl LoadedState {
                         });
                         ui.horizontal(|ui| {
                             ui.label("Scale");
-                            ui.add(DragValue::new(&mut self.coords.1));
-                            ui.add(DragValue::new(&mut self.coords.2));
+                            ui.add(DragValue::new(&mut self.coords.1.x));
+                            ui.add(DragValue::new(&mut self.coords.1.x));
                         });
                         ui.horizontal(|ui| {
                             ui.label("Pos max");
-                            ui.add(DragValue::new(&mut self.coords.3));
-                            ui.add(DragValue::new(&mut self.coords.4));
+                            ui.add(DragValue::new(&mut self.coords.2.x));
+                            ui.add(DragValue::new(&mut self.coords.2.y));
                         });
                     });
                 });
@@ -689,7 +685,12 @@ impl HauturierApp {
                     ui.horizontal(|ui| {
                         ui.text_edit_singleline(custom_url);
                         if ui.button("Load").clicked() {
-                            data = Some((custom_url, Pos2::new(0.0, 0.0), 0.0, 0.0, 0.0, 0.0));
+                            data = Some((
+                                custom_url,
+                                Pos2::new(0.0, 0.0),
+                                Vec2::new(0.0, 0.0),
+                                Vec2::new(0.0, 0.0),
+                            ));
                         }
                     });
                     if let Some(u) = data {
