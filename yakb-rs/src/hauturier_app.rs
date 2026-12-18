@@ -51,6 +51,7 @@ struct LoadedState {
     show_enum: Option<ShowEnum>,
     ruler: Ruler,
     lines: Vec<(Pos2, Pos2)>,
+    rect: (bool, egui::Rect),
 }
 
 impl Debug for LoadedState {
@@ -66,6 +67,317 @@ enum ShowEnum {
     Parallels,
     Mile,
     Compass,
+    AmerPhareGrogueguez,
+    AmerPhareLaCalebasse,
+    AmerLocmariaquer,
+    AmerTeignouse,
+    AmerPhareLaTeignouse,
+    AmerErPalaire,
+    AmerErRouzes,
+    AmerPhareLaTurballe,
+    AmerPharePortHaliguen,
+    AmerFeuIleDumet,
+    AmerAlignmentClocher,
+    AmerTourelleKervoyal,
+    AmerKerdonis,
+}
+
+impl ShowEnum {
+    fn show_select(show_enum: &mut Option<ShowEnum>, ui: &mut egui::Ui) {
+        ui.selectable_value(show_enum, Some(ShowEnum::Compass), "Compass");
+        ui.selectable_value(show_enum, Some(ShowEnum::Meridian), "Meridians");
+        ui.selectable_value(show_enum, Some(ShowEnum::Parallels), "Parallels");
+        ui.selectable_value(show_enum, Some(ShowEnum::Mile), "Mile");
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerPhareGrogueguez),
+            "Phare Grogueguez",
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerPhareLaCalebasse),
+            "Phare La Calebasse",
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerLocmariaquer),
+            "Phare Locmariaquer",
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerTeignouse),
+            "North East Teignouse",
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerPhareLaTeignouse),
+            "Phare La Teignouse",
+        );
+        ui.selectable_value(show_enum, Some(ShowEnum::AmerErPalaire), "Bouée Er Palaire");
+        ui.selectable_value(show_enum, Some(ShowEnum::AmerErRouzes), "Bouée Er Rouzes");
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerPhareLaTurballe),
+            "Phare La Turballe",
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerPharePortHaliguen),
+            "Phare Port Haliguen",
+        );
+        ui.selectable_value(show_enum, Some(ShowEnum::AmerFeuIleDumet), "Feu Ile Dumet");
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerAlignmentClocher),
+            "Alignment Clocher",
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerTourelleKervoyal),
+            "Tourelle Kervoyal",
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerKerdonis),
+            "Pointe de Kerdonis",
+        );
+    }
+    fn show_help(&self, ui: &mut egui::Ui) {
+        match &self {
+            ShowEnum::Parallels | ShowEnum::Meridian | ShowEnum::Mile | ShowEnum::Compass => {
+                let size = egui::vec2(200.0, 200.0);
+                let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
+                let center = response.rect.center();
+                let radius = response.rect.width().min(response.rect.height()) / 3.0;
+                match &self {
+                    ShowEnum::Parallels => {
+                        ui.label("Parallels are NOT the same length");
+                        draw_parallels(&painter, center, radius);
+                    }
+                    ShowEnum::Meridian => {
+                        ui.label("Meridians are same the length");
+                        draw_meridians(&painter, center, radius);
+                    }
+                    ShowEnum::Mile => {
+                        ui.label("Nautical mile are the unit of the map");
+                        ui.label("1 nautical mile = 1.852 km");
+                        draw_earth_diagram(ui.painter(), response.rect);
+                    }
+                    ShowEnum::Compass => {
+                        draw_compass(&painter, response.rect);
+                    }
+                    _ => {}
+                }
+            }
+            ShowEnum::AmerPhareGrogueguez => {
+                ui.label("Named Phare Groguéguez but also Phare des Grands Cardinaux");
+            }
+            ShowEnum::AmerPhareLaCalebasse => {
+                ui.label("Named Phare Groguéguez but also Phare du Plateau du four");
+            }
+            ShowEnum::AmerLocmariaquer => {
+                ui.label("Do not confuse with the village Locmariaquer");
+            }
+            ShowEnum::AmerTeignouse => {
+                ui.label("Next to la Basse de la Teignouse not at the Phare de la Teignouse");
+            }
+            ShowEnum::AmerPhareLaTeignouse => {
+                ui.label(
+                    "Remember to use the start as the center, not the symbol on top of the star (a mooring buoy)",
+                );
+            }
+            ShowEnum::AmerErPalaire => {
+                ui.label("Turet is destroyed, you should use the buoy (left one)");
+            }
+            ShowEnum::AmerErRouzes => {
+                ui.label("Turet is ruined, you should use the buoy (right one)");
+            }
+            ShowEnum::AmerPhareLaTurballe => {
+                ui.label("The correct lighthouse is the southest");
+            }
+            ShowEnum::AmerPharePortHaliguen => {
+                ui.label("The correct lighthouse is the one in north-east");
+            }
+            ShowEnum::AmerFeuIleDumet => {
+                ui.label("The letter G is the color of the light");
+            }
+            ShowEnum::AmerAlignmentClocher => {
+                ui.label(
+                    "The alignment is with the pyramide but the clocher is not visible on the map",
+                );
+            }
+            ShowEnum::AmerTourelleKervoyal => {
+                ui.label("No light, but YB is yellow back. So it's a south cardinal");
+            }
+            ShowEnum::AmerKerdonis => {
+                ui.label("Three possibilities:");
+                ui.label("The tip of Kerdonis");
+                ui.label("The lighthouse of kerdonis (the star)");
+                ui.label("The toran transmitter (the circle)");
+            }
+        }
+    }
+
+    #[allow(clippy::too_many_lines)]
+    fn show(&self, ui: &mut egui::Ui, coords: (Pos2, Vec2, Vec2)) {
+        match self {
+            ShowEnum::Meridian => {
+                for x in [109.0, 218.0, 326.0, 434.0, 543.0, 651.0, 759.0, 868.0] {
+                    let a = coords.0 + Vec2::new(coords.1.x * x, 0.0);
+                    let b = coords.0 + Vec2::new(coords.1.x * x, coords.2.y);
+
+                    ui.painter()
+                        .line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::LIGHT_RED));
+                }
+            }
+            ShowEnum::Parallels => {
+                for y in [23.0, 183.0, 343.0, 502.0] {
+                    let a = coords.0 + Vec2::new(0.0, coords.1.y * y);
+                    let b = coords.0 + Vec2::new(coords.2.x, coords.1.y * y);
+
+                    ui.painter()
+                        .line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::DARK_GREEN));
+                }
+            }
+            ShowEnum::Mile => {
+                let a = coords.0 + Vec2::new(-2.0, coords.1.y * 183.5);
+                let b = coords.0 + Vec2::new(-2.0, coords.1.y * 215.5);
+                ui.painter()
+                    .line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::RED));
+            }
+            ShowEnum::AmerPhareGrogueguez => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(408.6, 501.6), egui::pos2(434.0, 525.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerPhareLaCalebasse => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(678.0, 551.0), egui::pos2(708.0, 576.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerLocmariaquer => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(478.0, 298.0), egui::pos2(503.0, 321.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerTeignouse => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(161.0, 277.0), egui::pos2(194.0, 300.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerPhareLaTeignouse => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(149.0, 252.0), egui::pos2(170.0, 265.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerErPalaire => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(311.0, 480.0), egui::pos2(335.0, 494.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerErRouzes => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(328.0, 422.0), egui::pos2(347.0, 439.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerPhareLaTurballe => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(824.0, 459.0), egui::pos2(851.0, 481.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerPharePortHaliguen => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(75.0, 189.0), egui::pos2(102.0, 211.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerFeuIleDumet => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(689.0, 305.0), egui::pos2(716.0, 327.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerAlignmentClocher => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(306.0, 149.0), egui::pos2(325.0, 197.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerTourelleKervoyal => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(786.0, 157.0), egui::pos2(810.0, 174.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            ShowEnum::AmerKerdonis => {
+                let rect =
+                    egui::Rect::from_min_max(egui::pos2(123.0, 524.0), egui::pos2(177.0, 549.0));
+                ui.painter().rect_stroke(
+                    rect.translate(coords.0.to_vec2()),
+                    0.0,
+                    egui::Stroke::new(2.0, egui::Color32::RED),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            _ => {}
+        }
+    }
 }
 
 pub fn draw_compass(p: &egui::Painter, rect: egui::Rect) {
@@ -296,6 +608,10 @@ impl LoadedState {
             scene_rect: egui::Rect::ZERO,
             ruler: Ruler::default(),
             lines: Vec::new(),
+            rect: (
+                false,
+                egui::Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(50.0, 50.0)),
+            ),
         }
     }
 
@@ -353,35 +669,64 @@ impl LoadedState {
 
                     *rect = (a, b);
                 }
-                match self.show_enum {
-                    Some(ShowEnum::Meridian) => {
-                        for x in [109.0, 218.0, 326.0, 434.0, 543.0, 651.0, 759.0, 868.0] {
-                            let a = self.coords.0 + Vec2::new(self.coords.1.x * x, 0.0);
-                            let b = self.coords.0 + Vec2::new(self.coords.1.x * x, self.coords.2.y);
 
-                            painter.line_segment(
-                                [a, b],
-                                egui::Stroke::new(2.0, egui::Color32::LIGHT_RED),
-                            );
-                        }
-                    }
-                    Some(ShowEnum::Parallels) => {
-                        for y in [23.0, 183.0, 343.0, 502.0] {
-                            let a = self.coords.0 + Vec2::new(0.0, self.coords.1.y * y);
-                            let b = self.coords.0 + Vec2::new(self.coords.2.x, self.coords.1.y * y);
+                if self.rect.0 {
+                    let handle_size = 12.0;
+                    // Rectangle
+                    let rect = &mut self.rect.1;
+                    ui.painter().rect_stroke(
+                        *rect,
+                        0.0,
+                        egui::Stroke::new(2.0, egui::Color32::ORANGE),
+                        egui::StrokeKind::Inside,
+                    );
 
-                            painter.line_segment(
-                                [a, b],
-                                egui::Stroke::new(2.0, egui::Color32::DARK_GREEN),
-                            );
-                        }
+                    // Invisible interaction zones
+                    let min_handle = egui::Rect::from_center_size(
+                        rect.min,
+                        egui::vec2(handle_size, handle_size),
+                    );
+
+                    let max_handle = egui::Rect::from_center_size(
+                        rect.max,
+                        egui::vec2(handle_size, handle_size),
+                    );
+
+                    // Interactions
+                    let min_response = ui.interact(
+                        min_handle,
+                        egui::Id::unique("min_handle"),
+                        egui::Sense::drag(),
+                    );
+
+                    let max_response = ui.interact(
+                        max_handle,
+                        egui::Id::unique("max_handle"),
+                        egui::Sense::drag(),
+                    );
+
+                    let body_response =
+                        ui.interact(*rect, egui::Id::unique("rect_body"), egui::Sense::drag());
+
+                    // Resize min
+                    if min_response.dragged() {
+                        rect.min += min_response.drag_delta();
                     }
-                    Some(ShowEnum::Mile) => {
-                        let a = self.coords.0 + Vec2::new(-2.0, self.coords.1.y * 183.5);
-                        let b = self.coords.0 + Vec2::new(-2.0, self.coords.1.y * 215.5);
-                        painter.line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::RED));
+
+                    // Resize max
+                    if max_response.dragged() {
+                        rect.max += max_response.drag_delta();
                     }
-                    _ => {}
+
+                    // Move entire rectangle
+                    if body_response.dragged() {
+                        let delta = body_response.drag_delta();
+                        rect.min += delta;
+                        rect.max += delta;
+                    }
+                }
+                if let Some(e) = &self.show_enum {
+                    e.show(ui, self.coords);
                 }
             });
         ui_settings(ui, |ui| {
@@ -427,54 +772,28 @@ impl LoadedState {
                             .push((Pos2::new(0.0, 0.0), Pos2::new(100.0, 100.0)));
                     }
                 });
+                ui.collapsing("Rect", |ui| {
+                    ui.checkbox(&mut self.rect.0, "Show rect");
+                    // ui.label(format!(
+                    //     "egui::Rect::from_min_max(egui::pos2({}.0, {}.0), egui::pos2({}.0, {}.0));",
+                    //     self.rect.1.translate(-self.coords.0.to_vec2()).min.x.round(),
+                    //     self.rect.1.translate(-self.coords.0.to_vec2()).min.y.round(),
+                    //     self.rect.1.translate(-self.coords.0.to_vec2()).max.x.round(),
+                    //     self.rect.1.translate(-self.coords.0.to_vec2()).max.y.round(),
+                    // ));
+                });
                 ui.horizontal(|ui| {
                     ui.label("Show");
                     egui::ComboBox::new(Id::unique("combox_box"), "")
                         .selected_text(format!("{:?}", self.show_enum))
                         .show_ui(ui, |ui| {
                             ui.selectable_value(&mut self.show_enum, None, "Nothing");
-                            ui.selectable_value(
-                                &mut self.show_enum,
-                                Some(ShowEnum::Compass),
-                                "Compass",
-                            );
-                            ui.selectable_value(
-                                &mut self.show_enum,
-                                Some(ShowEnum::Meridian),
-                                "Meridians",
-                            );
-                            ui.selectable_value(
-                                &mut self.show_enum,
-                                Some(ShowEnum::Parallels),
-                                "Parallels",
-                            );
-                            ui.selectable_value(&mut self.show_enum, Some(ShowEnum::Mile), "Mile");
+                            ShowEnum::show_select(&mut self.show_enum, ui);
                         });
                 });
             });
             if let Some(s) = &self.show_enum {
-                let size = egui::vec2(200.0, 200.0);
-                let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
-                let center = response.rect.center();
-                let radius = response.rect.width().min(response.rect.height()) / 3.0;
-                match s {
-                    ShowEnum::Parallels => {
-                        ui.label("Parallels are same NOT length");
-                        draw_parallels(&painter, center, radius);
-                    }
-                    ShowEnum::Meridian => {
-                        ui.label("Meridians are same length");
-                        draw_meridians(&painter, center, radius);
-                    }
-                    ShowEnum::Mile => {
-                        ui.label("Nautical mile are the unit of the map");
-                        ui.label("1 nautical mile = 1.852 km");
-                        draw_earth_diagram(ui.painter(), response.rect);
-                    }
-                    ShowEnum::Compass => {
-                        draw_compass(&painter, response.rect);
-                    }
-                }
+                s.show_help(ui);
             }
         });
     }
