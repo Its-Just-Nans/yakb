@@ -5,6 +5,7 @@ title: File format
 ## Links
 
 - <https://ide.kaitai.io/>
+- <https://c2pa.org/> - Coalition for Content Provenance and Authenticity
 
 ## `.qoi`
 

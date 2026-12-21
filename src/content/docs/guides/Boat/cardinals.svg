@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 390" width="860" height="780" font-family="Arial, Helvetica, sans-serif" fill="#111" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+ <path id="up" d="M0 9L10 0L20 9Z"/>
+ <path id="dn" d="M0 0H20L10 9Z"/>
+</defs>
+<rect width="430" height="390" fill="#fff"/>
+<g fill="none" stroke="#222" stroke-width="1.3">
+ <circle cx="218" cy="195" r="170"/>
+ <path d="M87 57L202 178M355 58L235 178M85 329L202 212M356 328L235 212"/>
+ <path d="M218 162L251 195L218 228L185 195Z" fill="#fff"/>
+</g>
+<g fill="#fff"><path d="M203 8h36v34h-36zM30 183h62v24H30zM352 180h56v26h-56zM204 342h36v40h-36z"/></g>
+<g font-weight="bold" font-size="16" text-anchor="middle">
+ <text x="221" y="19">N</text><text x="71" y="49">NO</text><text x="364" y="51">NE</text>
+ <text x="41" y="200">O</text><text x="396" y="196">E</text>
+ <text x="70" y="347">SO</text><text x="368" y="347">SE</text><text x="221" y="377">S</text>
+</g>
+<text font-size="11.5" text-anchor="middle"><tspan x="218" y="192">Point</tspan></text>
+
+<g id="north">
+ <use href="#up" x="193" y="79"/><use href="#up" x="193" y="89"/>
+ <use href="#up" x="229" y="79"/><use href="#up" x="229" y="89"/>
+ <path d="M183 147V141Q185 137 204 135Q222 137 224 141V147Z" fill="#ffed00"/>
+ <path d="M196 136L199 109H208L211 136Q204 134 196 136Z"/>
+ <path d="M235 101h8v24h-8z"/><path d="M235 125h8v22h-8z" fill="#ffed00"/>
+ <path d="M178 147.5h50M231 147.5h17" stroke="#111"/>
+</g>
+<g id="west">
+ <use href="#dn" x="129" y="153"/><use href="#up" x="129" y="162"/>
+ <use href="#dn" x="162" y="153"/><use href="#up" x="162" y="162"/>
+ <path d="M116 222V215Q119 211 136 209Q153 211 156 215V222Z" fill="#ffed00"/>
+ <path d="M129 210L132 184H141L144 210Q137 208 129 210Z" fill="#ffed00" stroke="#111" stroke-width=".7"/>
+ <path d="M130.6 197H142.4L143.4 205H129.6Z"/>
+ <path d="M168 176h8v46h-8z" fill="#ffed00" stroke="#111" stroke-width=".7"/><path d="M168 191h8v16h-8z"/>
+ <path d="M111 222.5h50M164 222.5h17" stroke="#111"/>
+</g>
+<g id="east">
+ <use href="#up" x="273" y="157"/><use href="#dn" x="273" y="167"/>
+ <use href="#up" x="308" y="157"/><use href="#dn" x="308" y="167"/>
+ <path d="M263 223V217Q266 213 283 211Q301 213 304 217V223Z"/>
+ <path d="M276 212L279 185H288L291 212Q283 210 276 212Z"/>
+ <path d="M277.5 198H289.5L290.5 208Q283 206 276.5 208Z" fill="#ffed00"/>
+ <path d="M314 176h8v47h-8z"/><path d="M314 192h8v16h-8z" fill="#ffed00"/>
+ <path d="M258 223.5h50M310 223.5h17" stroke="#111"/>
+</g>
+<g id="south">
+ <use href="#dn" x="192" y="227"/><use href="#dn" x="192" y="237"/>
+ <use href="#dn" x="227" y="227"/><use href="#dn" x="227" y="237"/>
+ <path d="M182 294V287Q185 283 202 281Q220 283 223 287V294Z"/>
+ <path d="M195 282L198 256H207L210 282Q202 280 195 282Z" fill="#ffed00" stroke="#111" stroke-width=".7"/>
+ <path d="M233 248h8v22h-8z" fill="#ffed00"/><path d="M233 270h8v24h-8z"/>
+ <path d="M177 294.5h50M229 294.5h17" stroke="#111"/>
+</g>
+</svg>
