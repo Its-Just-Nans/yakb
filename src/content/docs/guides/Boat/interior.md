@@ -3,6 +3,7 @@ title: Eaux intérieurs
 ---
 
 ![](./river-marks.svg)
+![](./river-marks_2.svg)
 
 | | Day signal | Night signal | Distance while under way | Distance when moored | Distance in locks | **Pushing**<br>(white triangle pointing up)<br>Memory aid: **P**yramid = **P**ushing | **Other than pushing**<br>(white triangle pointing down) | **All vessels**<br>(white square)<br>Memory aid: the 2 triangles overlaid |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|

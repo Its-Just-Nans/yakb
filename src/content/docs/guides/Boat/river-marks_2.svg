@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 4 429 303" width="858" height="606" font-family="Ubuntu, Arial, sans-serif" font-weight="bold">
+  <title>Left bank</title>
+  <defs>
+    <linearGradient id="green"><stop offset="0" stop-color="#006400"/><stop offset=".4" stop-color="#35b535"/><stop offset="1" stop-color="#006400"/></linearGradient>
+    <linearGradient id="red"><stop offset="0" stop-color="#c00000"/><stop offset=".4" stop-color="#ff6060"/><stop offset="1" stop-color="#c00000"/></linearGradient>
+  </defs>
+
+  <!-- Banks and river -->
+  <rect x="8" y="4" width="429" height="303" fill="#b7aea4"/>
+  <rect x="8" y="121" width="429" height="178" fill="#77adf9"/>
+  <path d="M222 121H437V180C415 174 400 168 370 169S325 174 305 163S272 148 250 144Q228 137 222 121Z" fill="#e5e075"/>
+  <path d="M8 249C30 241 48 256 79 246C110 247 140 252 165 260Q205 275 224 299H8Z" fill="#e5e075"/>
+
+  <!-- Navigation channel -->
+  <path d="M29 168H202L239 249H423" fill="none" stroke="#0013ff" stroke-width="13"/>
+
+  <!-- Current arrow -->
+  <path d="M12 193H68V179L102 206L68 233V219H12Z" fill="#fff" fill-opacity=".8"/>
+  <g fill="#fff" font-size="17">
+    <text x="106" y="202">Direction</text>
+    <text x="106" y="224">of current</text>
+  </g>
+
+  <!-- Posts -->
+  <g fill="#4d3d14">
+    <path d="M86 100h6v23h-6zM196 100h6v23h-6zM236 299h6v8h-6zM352 299h6v8h-6z"/>
+  </g>
+
+  <!-- Green and white sign -->
+  <path d="M89 48L117 76H61Z" fill="#0b7a22"/>
+  <path d="M61 76H117L89 104Z" fill="#fff"/>
+  <path d="M89 48L117 76L89 104L61 76Z" fill="none" stroke="#000" stroke-width="1.2"/>
+
+  <!-- Yellow and black sign -->
+  <path d="M199 49L226 76L199 103L172 76Z" fill="#ffff00"/>
+  <path d="M191 57L199 49L208 58V94L199 103L191 95Z" fill="#000"/>
+  <path d="M199 49L226 76L199 103L172 76Z" fill="none" stroke="#000" stroke-width="1.2"/>
+
+  <!-- Green marker (triangle topmark) -->
+  <rect x="23" y="75" width="12" height="74" rx="2" fill="url(#green)"/>
+  <path d="M23 69L29 57L36 69Z" fill="#008000"/>
+
+  <!-- Red marker (cylinder topmark) -->
+  <rect x="392" y="232" width="12" height="60" rx="2" fill="url(#red)"/>
+  <rect x="392" y="216" width="12" height="11" rx="1" fill="url(#red)"/>
+
+  <!-- Titles -->
+  <text x="222" y="40" text-anchor="middle" font-size="39" fill="#008000">Left bank</text>
+  <g fill="#00ff00" font-size="17">
+    <text x="261" y="77">Left bank</text>
+    <text x="261" y="97">=&gt; triangles</text>
+  </g>
+  <path d="M371 98L397 68L422 98Z" fill="#00ff00"/>
+ </svg>
