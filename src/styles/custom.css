@@ -19,3 +19,7 @@ html[data-theme="dark"] .sl-markdown-content img {
 .sl-markdown-content {
     overflow-x: auto;
 }
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+    vertical-align: inherit;
+}
