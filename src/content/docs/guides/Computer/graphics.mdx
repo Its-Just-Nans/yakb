@@ -1,0 +1,95 @@
+### Color Wheel
+
+**The color wheel represents the 3 primary colors as well as the colors obtained by mixing them.
+Each color is placed between the two colors that generated it.**
+
+The three RGB primary colors are first placed at the vertices of an equilateral triangle.
+
+Between each pair of primary colors, we place the resulting mixed colors:
+e.g.: blue + green = cyan
+
+### Complementary Colors
+
+**Two colors are said to be "complementary" if their mixture theoretically results in white-though in practice, it produces gray.**
+
+Each color has one and only one complementary color.
+There is, therefore, an infinite number of complementary color pairs.
+For the 3 primary colors of the RGB system:
+- Magenta is complementary to green,
+- Yellow is complementary to blue,
+- Cyan is complementary to red.
+
+Complementary colors are positioned directly opposite each other on the color wheel.
+When placed side by side, two complementary colors enhance each other.
+When mixed, they neutralize each other, producing gray.
+
+
+### Color Models
+
+**There is an infinite number of colors (computer monitors can now display over 16 million colors, for example).
+A purely sensory approach-such as that of a painter-is therefore not sufficient to *objectively* define a color.**
+
+This is what led to the development of colorimetry and color models. In this field, the **CIE (International Commission on Illumination)** has played a leading role for many years.
+
+Several color models exist, each justified by its field of use or the technology involved:
+- the RGB mode (red, green, blue)
+- the CMYK mode (cyan, magenta, yellow, black)
+- the HSL mode (hue, saturation, lightness)
+- the CIE Lab mode
+- the Duotone mode
+
+It is also possible to choose a color directly from a "swatch":
+- indexed colors
+- swatch libraries: Pantone, Trumatch, Focoltone, and others...
+
+
+#### The RGB mode
+
+A color is "primary" if it can't be made by mixing other colors.
+
+In the RGB system - used for screens and image software like Gimp - there are 3 primary colors: **Red, Green, Blue**.
+
+Using these, you can create all other colors through additive mixing. For example, mixing red and blue gives magenta, a secondary color. By combining mixes, you can build a color wheel.
+
+
+#### The CMYK Mode
+
+**Just like the RGB mode, the CMYK mode uses three "primary" colors to define any color.
+CMYK mode is used for printing.**
+
+The principle is to start with a white surface and *subtract* light using three primary colors: **cyan**, **magenta**, and **yellow**, as if using three color filters.
+
+By overlaying these colors two by two, you obtain three new "secondary" colors: red, green, and blue.
+Overlaying all three colors produces black (which makes sense-since all colors have been subtracted!).
+
+**This is called "subtractive synthesis", as opposed to the "additive synthesis" of the RGB mode.
+In fact, the primary colors of one mode are the secondary colors of the other.**
+
+Not all colors visible on screen in RGB mode can be printed using existing inks.
+
+
+#### The HSL Mode
+
+**Another way to define colors, the HSL mode uses data that are more physiological than purely physical. It is, therefore, closer to how we perceive colors.**
+
+Based on the work of Munsell, the HSL color system also uses three characteristics to define a color:
+- Hue,
+- Saturation,
+- Lightness.
+
+**Hue** determines the color (the wavelength of reflected or transmitted light). It is represented on the circumference of the color wheel.
+**Hue is expressed as a number indicating its angular position on the color wheel (starting at the top, moving clockwise).**
+e.g.: red: 0°, green: 120°, magenta: 300°.
+
+**Saturation**, or intensity, expresses the purity of the color (vivid, pastel, or washed out depending on the amount of gray in the color).
+**Saturation is represented along the radius of the circle, as a percentage of purity: it is maximum on the circle (100%) and minimum at the center (0% = gray).**
+
+
+**Lightness** indicates whether the color is lighter or darker.
+In the HSL mode, all colors are represented inside a double cone.
+Lightness varies along the vertical axis of the double cone - the **gray axis**, from black at the bottom to white at the top.
+**Lightness is expressed as a percentage: from 0% (black) to 100% (white).**
+
+An **increase in lightness** causes a color to shift toward white - just as a **decrease in lightness** causes it to shift toward black.
+A **decrease in saturation** (desaturated color) causes the color to shift toward gray (the axis of the double cone).
+
