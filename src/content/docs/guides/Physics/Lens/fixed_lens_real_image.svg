@@ -2,16 +2,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" width="800" height="350">
   <style>
 .obj,.img{stroke:#000;stroke-width:3}
-.green{stroke:#1ca64c;stroke-width:3;fill:none}
-.blue{stroke:#2d6cdf;stroke-width:3;fill:none}
-.red{stroke:#d63b3b;stroke-width:3;fill:none}
+.green{stroke-width:3;fill:none}
+.blue{stroke-width:3;fill:none}
+.red{stroke-width:3;fill:none; currentColor: blue;}
 text{font-family:Arial,sans-serif;font-size:18px}
 </style>
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6Z" fill="currentColor" />
-    </marker>
-  </defs>
   <line stroke="#444" stroke-width="2" x1="40" y1="180" x2="760" y2="180" />
   <g>
     <path d="M394 77L400 61L406 77Z" fill="#0080ff" />
@@ -27,7 +22,19 @@ text{font-family:Arial,sans-serif;font-size:18px}
   <line class="img" x1="680" y1="180" x2="680" y2="260" />
   <text x="665" y="175">A'</text>
   <text x="670" y="285">B'</text>
-  <line class="green" x1="120" y1="100" x2="680" y2="260" marker-end="url(#arrow)" />
-  <polyline class="blue" points="120,100 400,100 680,260" marker-end="url(#arrow)" />
-  <polyline class="red" points="120,100 400,260 680,260" marker-end="url(#arrow)" />
+  <g stroke="#1ca64c" fill="#1ca64c">
+    <path transform="translate(240, 124) scale(3) rotate(20)" d="M0,0 L8,3 L0,6Z" />
+    <path transform="translate(500, 198) scale(3) rotate(20)" d="M0,0 L8,3 L0,6Z" />
+    <line class="green" x1="120" y1="100" x2="680" y2="260" />
+  </g>
+  <g stroke="#2d6cdf" fill="#2d6cdf">
+    <path transform="translate(240, 91) scale(3) rotate(0)" d="M0,0 L8,3 L0,6Z" />
+    <path transform="translate(500, 145) scale(3) rotate(32)" d="M0,0 L8,3 L0,6Z" />
+    <polyline class="blue" points="120,100 400,100 680,260" />
+  </g>
+  <g stroke="#d63b3b" fill="#d63b3b">
+    <path transform="translate(240, 156) scale(3) rotate(32)" d="M0,0 L8,3 L0,6Z" />
+    <path transform="translate(500, 251) scale(3) rotate(0)" d="M0,0 L8,3 L0,6Z" />
+    <polyline class="red" points="120,100 400,260 680,260" />
+  </g>
 </svg>
