@@ -4,15 +4,10 @@
 .axis{stroke:#444;stroke-width:2}
 .lens{stroke:#0080ff;stroke-width:4}
 .obj,.img{stroke:#000;stroke-width:3}
-.ray{stroke:#d63b3b;stroke-width:3;fill:none}
+.ray{stroke-width:3;fill:none}
 .virtual{stroke-dasharray:8 8}
 text{font-family:Arial,sans-serif;font-size:18px}
 </style>
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6Z" fill="currentColor" />
-    </marker>
-  </defs>
   <line class="axis" x1="40" y1="180" x2="760" y2="180" />
   <g>
     <path d="M394 77L400 61L406 77Z" fill="#0080ff" />
@@ -28,8 +23,14 @@ text{font-family:Arial,sans-serif;font-size:18px}
   <line class="img virtual" x1="120" y1="180" x2="120" y2="40" />
   <text x="95" y="205">A'</text>
   <text x="95" y="35">B'</text>
-  <polyline class="ray" points="320,120 400,120 700,230" marker-end="url(#arrow)" />
-  <line class="ray" x1="320" y1="120" x2="700" y2="300" marker-end="url(#arrow)" />
-  <line class="ray virtual" x1="320" y1="120" x2="120" y2="40" />
-  <line class="ray virtual" x1="400" y1="120" x2="120" y2="40" />
+  <g stroke="#d63b3b" fill="#d63b3b">
+    <path transform="translate(355, 130) scale(2) rotate(25)" d="M0,0 L8,3 L0,6Z" />
+    <path transform="translate(355, 114) scale(2) rotate(0)" d="M0,0 L8,3 L0,6Z" />
+    <path transform="translate(500, 199) scale(2) rotate(25)" d="M0,0 L8,3 L0,6Z" />
+    <path transform="translate(500, 149) scale(2) rotate(25)" d="M0,0 L8,3 L0,6Z" />
+    <polyline class="ray" points="320,120 400,120 700,230" />
+    <line class="ray" x1="320" y1="120" x2="700" y2="300" />
+    <line class="ray virtual" x1="320" y1="120" x2="120" y2="40" />
+    <line class="ray virtual" x1="400" y1="120" x2="120" y2="40" />
+  </g>
 </svg>
