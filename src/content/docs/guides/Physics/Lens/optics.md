@@ -2,6 +2,14 @@
 title: Lens
 ---
 
+## The Eye and the Reduced Eye Model
+
+| The Eye                                                                              | Reduced Eye Model |
+|--------------------------------------------------------------------------------------|-------------------|
+| The iris, which limits the amount of light entering the eye through the pupil.       | A diaphragm, equivalent to the iris. |
+| The transparent media (including the cornea and the lens), which refract light rays. | A thin converging lens, equivalent to all the transparent media. |
+| The retina, where images are formed.                                                 | A screen, equivalent to the retina, located at a constant distance from the lens. |
+
 ## Lens
 
 ### Object located at a finite distance from the lens
