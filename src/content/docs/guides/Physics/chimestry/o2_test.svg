@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#111">
+<rect width="400" height="320" fill="#fff"/>
+<g stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<g transform="translate(200 130) rotate(45)"><path d="M-25 0 V150 A25 25 0 0 0 25 150 V0"/><path d="M-30 0 H-25 M25 0 H30"/></g>
+<rect x="232" y="88" width="120" height="12" rx="1" fill="#e8c999" transform="rotate(-12 232 94)"/>
+<circle cx="232" cy="94" r="17" fill="#ff8c1a" opacity="0.25" stroke="none"/>
+<rect x="232" y="88" width="24" height="12" rx="4" fill="#c62f1e" transform="rotate(-12 232 94)"/>
+<text x="295" y="120" text-anchor="middle" stroke="none" fill="#111">glowing splint</text>
+<text x="130" y="285" text-anchor="middle" stroke="none" fill="#111">O₂</text>
+</g>
+</svg>

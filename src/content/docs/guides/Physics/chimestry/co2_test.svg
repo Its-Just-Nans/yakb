@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#111">
+<rect width="400" height="320" fill="#fff"/>
+<g stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M77 190 V240 A23 23 0 0 0 123 240 V190 Z" fill="#dcdcdc" stroke="none"/>
+<path d="M77 190 H123"/>
+<path d="M77 100 V240 A23 23 0 0 0 123 240 V100"/>
+<path d="M74 88 H126 L121 114 H79 Z" fill="#b08968"/>
+<path d="M242 185 H348 V266 Q348 272 342 272 H248 Q242 272 242 266 Z" fill="#dbeefa" stroke="none"/>
+<path d="M242 185 H348"/>
+<path d="M234 135 Q242 138 242 146 V264 Q242 272 250 272 H340 Q348 272 348 264 V135"/>
+<path d="M100 135 V55 H295 V245" stroke-width="9"/>
+<path d="M100 135 V55 H295 V245" stroke="#fff" stroke-width="4" stroke-linecap="butt"/>
+<g stroke-width="1.5" fill="#fff">
+<circle cx="92" cy="225" r="4"/><circle cx="108" cy="210" r="4"/><circle cx="95" cy="200" r="4"/><circle cx="295" cy="256" r="4"/>
+<circle cx="282" cy="238" r="4"/><circle cx="309" cy="225" r="4"/><circle cx="284" cy="208" r="4"/><circle cx="307" cy="199" r="4"/>
+</g>
+<path d="M100 265 V283 M330 250 L360 290" stroke-width="1.2"/>
+<text x="100" y="300" text-anchor="middle" stroke="none" fill="#111">reaction producing CO₂</text>
+<text x="302" y="307" text-anchor="middle" stroke="none" fill="#111">limewater (turns cloudy)</text>
+<text x="197" y="42" text-anchor="middle" stroke="none" fill="#111">delivery tube</text>
+</g>
+</svg>
