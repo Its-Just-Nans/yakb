@@ -15,7 +15,9 @@ title: Particules
 
 Every electric charge is a multiple of the **elementary charge e**.
 
-$$e = 1.60 \times 10^{-19}\ \text{C}$$
+```math
+e = 1.60 \times 10^{-19}\ \text{C}
+```
 
 ## Fundamental interactions
 
@@ -23,7 +25,9 @@ $$e = 1.60 \times 10^{-19}\ \text{C}$$
 
 The **gravitational interaction** between two point bodies of masses m_A and m_B is always attractive and has infinite range. The magnitude of the forces is:
 
-$$F_{A/B} = F_{B/A} = G\,\frac{m_A m_B}{d^2}$$
+```math
+F_{A/B} = F_{B/A} = G\,\frac{m_A m_B}{d^2}
+```
 
 - m_A and m_B in kilograms (kg)
 - d = AB in metres (m)
@@ -40,7 +44,9 @@ The **electromagnetic interaction** has infinite range. The electrical interacti
 
 The magnitude of the forces is:
 
-$$F_{A/B} = F_{B/A} = k\,\frac{|q_A| \times |q_B|}{d^2}$$
+```math
+F_{A/B} = F_{B/A} = k\,\frac{|q_A| \times |q_B|}{d^2}
+```
 
 - q_A and q_B in coulombs (C)
 - d = AB in metres (m)
