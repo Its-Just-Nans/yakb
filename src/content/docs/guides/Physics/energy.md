@@ -7,7 +7,7 @@ title: Energy
 ## Energies of a point object
 
 ### Kinetic energy
-The **kinetic energy E_c** of a point object of mass m is associated with its speed v. It is given by the relation:
+The **kinetic energy $E_c$** of a point object of mass m is associated with its speed v. It is given by the relation:
 
 ```math
 E_c = \frac{1}{2}mv^2
@@ -15,12 +15,12 @@ E_c = \frac{1}{2}mv^2
 
 - m in kilograms (kg)
 - v: speed (m·s⁻¹)
-- E_c in joules (J)
+- $E_c$ in joules (J)
 
 This expression can be applied to a solid in translational motion.
 
 ### Gravitational potential energy
-The **gravitational potential energy $E_pp$** of a point object of mass m in a uniform gravitational field is a quantity associated with its position relative to the Earth. Taking E_pp = 0 J at z = 0 m, it is given by the relation:
+The **gravitational potential energy $E_{pp}$** of a point object of mass m in a uniform gravitational field is a quantity associated with its position relative to the Earth. Taking E_pp = 0 J at z = 0 m, it is given by the relation:
 
 ```math
 E_{pp} = mgz
@@ -29,7 +29,7 @@ E_{pp} = mgz
 - m in kilograms (kg)
 - g: gravitational field strength (N·kg⁻¹)
 - z: altitude (m), with the (Oz) axis pointing upwards
-- $E_pp$ in joules (J)
+- $E_{pp}$ in joules (J)
 
 ## Forms and modes of energy transfer
 
