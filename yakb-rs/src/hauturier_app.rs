@@ -1,6 +1,6 @@
 //! Hauturier app
 
-use std::fmt::Debug;
+use std::fmt::{Debug, Display};
 
 use bladvak::ErrorManager;
 use bladvak::eframe::egui::collapsing_header::CollapsingState;
@@ -80,70 +80,125 @@ enum ShowEnum {
     AmerAlignmentClocher,
     AmerTourelleKervoyal,
     AmerKerdonis,
+    PlacePoint(u64),
+}
+
+impl Display for ShowEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Meridian => write!(f, "Meridians"),
+            Self::Parallels => write!(f, "Parallels"),
+            Self::Mile => write!(f, "Mile"),
+            Self::Compass => write!(f, "Compass"),
+            Self::AmerPhareGrogueguez => write!(f, "Amer Phare Grogueguez"),
+            Self::AmerPhareLaCalebasse => write!(f, "Amer Phare La Calebasse"),
+            Self::AmerLocmariaquer => write!(f, "Amer Locmariaquer"),
+            Self::AmerTeignouse => write!(f, "Amer North East Teignouse"),
+            Self::AmerPhareLaTeignouse => write!(f, "Amer Phare La Teignouse"),
+            Self::AmerErPalaire => write!(f, "Bouée Er Palaire"),
+            Self::AmerErRouzes => write!(f, "Bouée Er Rouzes"),
+            Self::AmerPhareLaTurballe => write!(f, "Amer Phare La Turballe"),
+            Self::AmerPharePortHaliguen => write!(f, "Amer Phare Port Haliguen"),
+            Self::AmerFeuIleDumet => write!(f, "Amer Feu Ile Dumet"),
+            Self::AmerAlignmentClocher => write!(f, "Amer Alignment Clocher"),
+            Self::AmerTourelleKervoyal => write!(f, "Amer Tourelle Kervoyal"),
+            Self::AmerKerdonis => write!(f, "Amer Pointe de Kerdonis"),
+            Self::PlacePoint(_s) => write!(f, "Place Point"),
+        }
+    }
 }
 
 impl ShowEnum {
     fn show_select(show_enum: &mut Option<ShowEnum>, ui: &mut egui::Ui) {
-        ui.selectable_value(show_enum, Some(ShowEnum::Compass), "Compass");
-        ui.selectable_value(show_enum, Some(ShowEnum::Meridian), "Meridians");
-        ui.selectable_value(show_enum, Some(ShowEnum::Parallels), "Parallels");
-        ui.selectable_value(show_enum, Some(ShowEnum::Mile), "Mile");
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::Compass),
+            ShowEnum::Compass.to_string(),
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::Meridian),
+            ShowEnum::Meridian.to_string(),
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::Parallels),
+            ShowEnum::Parallels.to_string(),
+        );
+        ui.selectable_value(show_enum, Some(ShowEnum::Mile), ShowEnum::Mile.to_string());
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerPhareGrogueguez),
-            "Phare Grogueguez",
+            ShowEnum::AmerPhareGrogueguez.to_string(),
         );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerPhareLaCalebasse),
-            "Phare La Calebasse",
+            ShowEnum::AmerPhareLaCalebasse.to_string(),
         );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerLocmariaquer),
-            "Phare Locmariaquer",
+            ShowEnum::AmerLocmariaquer.to_string(),
         );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerTeignouse),
-            "North East Teignouse",
+            ShowEnum::AmerTeignouse.to_string(),
         );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerPhareLaTeignouse),
-            "Phare La Teignouse",
+            ShowEnum::AmerPhareLaTeignouse.to_string(),
         );
-        ui.selectable_value(show_enum, Some(ShowEnum::AmerErPalaire), "Bouée Er Palaire");
-        ui.selectable_value(show_enum, Some(ShowEnum::AmerErRouzes), "Bouée Er Rouzes");
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerErPalaire),
+            ShowEnum::AmerErPalaire.to_string(),
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerErRouzes),
+            ShowEnum::AmerErRouzes.to_string(),
+        );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerPhareLaTurballe),
-            "Phare La Turballe",
+            ShowEnum::AmerPhareLaTurballe.to_string(),
         );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerPharePortHaliguen),
-            "Phare Port Haliguen",
+            ShowEnum::AmerPharePortHaliguen.to_string(),
         );
-        ui.selectable_value(show_enum, Some(ShowEnum::AmerFeuIleDumet), "Feu Ile Dumet");
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::AmerFeuIleDumet),
+            ShowEnum::AmerFeuIleDumet.to_string(),
+        );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerAlignmentClocher),
-            "Alignment Clocher",
+            ShowEnum::AmerAlignmentClocher.to_string(),
         );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerTourelleKervoyal),
-            "Tourelle Kervoyal",
+            ShowEnum::AmerTourelleKervoyal.to_string(),
         );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::AmerKerdonis),
-            "Pointe de Kerdonis",
+            ShowEnum::AmerKerdonis.to_string(),
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::PlacePoint(0)),
+            ShowEnum::PlacePoint(0).to_string(),
         );
     }
-    fn show_help(&self, ui: &mut egui::Ui) {
-        match &self {
+    fn show_help(&mut self, ui: &mut egui::Ui) {
+        match self {
             ShowEnum::Parallels | ShowEnum::Meridian | ShowEnum::Mile | ShowEnum::Compass => {
                 let size = egui::vec2(200.0, 200.0);
                 let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
@@ -215,11 +270,32 @@ impl ShowEnum {
                 ui.label("The lighthouse of kerdonis (the star)");
                 ui.label("The toran transmitter (the circle)");
             }
+            ShowEnum::PlacePoint(step) => {
+                ui.horizontal(|ui| {
+                    if ui.button("<").clicked() {
+                        *step = step.saturating_sub(1);
+                    }
+                    ui.label(format!("Step {step}"));
+                    if ui.button(">").clicked() {
+                        *step = step.saturating_add(1).min(4);
+                    }
+                });
+
+                if *step == 0 {
+                    ui.label("Check that you have the correct angle. Notably the correct angle");
+                } else if *step == 1 {
+                    ui.label("Find the point on the map");
+                } else if *step == 2 {
+                    ui.label("Place the ruler on the point with the arrow pointing on the point");
+                } else if *step == 3 {
+                    ui.label("Align the point and the center of the ruler");
+                }
+            }
         }
     }
 
     #[allow(clippy::too_many_lines)]
-    fn show(&self, ui: &mut egui::Ui, coords: (Pos2, Vec2, Vec2)) {
+    fn show(&mut self, ui: &mut egui::Ui, coords: (Pos2, Vec2, Vec2)) {
         match self {
             ShowEnum::Meridian => {
                 for x in [109.0, 218.0, 326.0, 434.0, 543.0, 651.0, 759.0, 868.0] {
@@ -375,6 +451,7 @@ impl ShowEnum {
                     egui::StrokeKind::Inside,
                 );
             }
+            ShowEnum::PlacePoint(step) => {}
             _ => {}
         }
     }
@@ -661,8 +738,7 @@ impl LoadedState {
                     }
 
                     // Draw line
-                    painter
-                        .line_segment([a, b], egui::Stroke::new(rect.2, egui::Color32::BLACK));
+                    painter.line_segment([a, b], egui::Stroke::new(rect.2, egui::Color32::BLACK));
 
                     // Draw handles
                     painter.circle_filled(a, rect.2 * 3.0, egui::Color32::GREEN);
@@ -726,7 +802,7 @@ impl LoadedState {
                         rect.max += delta;
                     }
                 }
-                if let Some(e) = &self.show_enum {
+                if let Some(e) = &mut self.show_enum {
                     e.show(ui, self.coords);
                 }
             });
@@ -787,14 +863,18 @@ impl LoadedState {
                 ui.horizontal(|ui| {
                     ui.label("Show");
                     egui::ComboBox::new(Id::unique("combox_box"), "")
-                        .selected_text(format!("{:?}", self.show_enum))
+                        .selected_text(if let Some(e) = &self.show_enum {
+                            e.to_string()
+                        } else {
+                            "Nothing".to_string()
+                        })
                         .show_ui(ui, |ui| {
                             ui.selectable_value(&mut self.show_enum, None, "Nothing");
                             ShowEnum::show_select(&mut self.show_enum, ui);
                         });
                 });
             });
-            if let Some(s) = &self.show_enum {
+            if let Some(s) = &mut self.show_enum {
                 s.show_help(ui);
             }
         });
