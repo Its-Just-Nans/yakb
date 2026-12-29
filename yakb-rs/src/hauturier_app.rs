@@ -4,7 +4,7 @@ use std::fmt::{Debug, Display};
 
 use bladvak::ErrorManager;
 use bladvak::eframe::egui::collapsing_header::CollapsingState;
-use bladvak::eframe::egui::{self, Color32, DragValue, Frame, Id, Image, Pos2, Vec2};
+use bladvak::eframe::egui::{self, Color32, DragValue, Frame, Id, Image, Pos2, Stroke, Vec2};
 
 use crate::hauturier_app::AppState::Loaded;
 use crate::utils::ui_settings;
@@ -288,7 +288,9 @@ impl ShowEnum {
                 } else if *step == 2 {
                     ui.label("Place the ruler on the point with the arrow pointing on the point");
                 } else if *step == 3 {
-                    ui.label("Align the point and the center of the ruler");
+                    ui.label("Align the point and the center of the ruler and the angle");
+                } else if *step == 4 {
+                    ui.label("Trace the line on the ruler");
                 }
             }
         }
@@ -451,7 +453,6 @@ impl ShowEnum {
                     egui::StrokeKind::Inside,
                 );
             }
-            ShowEnum::PlacePoint(step) => {}
             _ => {}
         }
     }
@@ -802,8 +803,44 @@ impl LoadedState {
                         rect.max += delta;
                     }
                 }
-                if let Some(e) = &mut self.show_enum {
-                    e.show(ui, self.coords);
+                if let Some(show_enum) = &mut self.show_enum {
+                    match show_enum {
+                        ShowEnum::PlacePoint(step) => {
+                            if *step == 1 {
+                                let rect = egui::Rect::from_min_max(
+                                    egui::pos2(195.0, 364.0),
+                                    egui::pos2(223.0, 389.0),
+                                );
+                                ui.painter().rect_stroke(
+                                    rect.translate(self.coords.0.to_vec2()),
+                                    0.0,
+                                    egui::Stroke::new(2.0, egui::Color32::RED),
+                                    egui::StrokeKind::Inside,
+                                );
+                            } else if *step == 2 {
+                                self.ruler.position = Pos2::new(-115.0, 382.0);
+                                self.ruler.bg = Color32::from_rgba_premultiplied(255, 0, 0, 125);
+                                self.ruler.rotation = (340.0_f32).to_radians();
+                            } else if *step == 3 {
+                                self.ruler.position = Pos2::new(-60.5, 429.5);
+                                self.ruler.bg = Color32::from_rgba_premultiplied(255, 0, 0, 125);
+                                self.ruler.rotation = (339.72_f32).to_radians();
+                                ui.painter().arrow(
+                                    Pos2::new(247.0, 605.0), // + self.coords.0.to_vec2(),
+                                    Vec2::new(0.0, -221.0),
+                                    Stroke::new(2.0, Color32::RED),
+                                );
+                            } else if *step == 4 {
+                                ui.painter().line_segment(
+                                    [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
+                                    Stroke::new(2.0, Color32::RED),
+                                );
+                            }
+                        }
+                        _ => {
+                            show_enum.show(ui, self.coords);
+                        }
+                    }
                 }
             });
         ui_settings(ui, |ui| {
@@ -852,13 +889,15 @@ impl LoadedState {
                 });
                 ui.collapsing("Rect", |ui| {
                     ui.checkbox(&mut self.rect.0, "Show rect");
-                    // ui.label(format!(
-                    //     "egui::Rect::from_min_max(egui::pos2({}.0, {}.0), egui::pos2({}.0, {}.0));",
-                    //     self.rect.1.translate(-self.coords.0.to_vec2()).min.x.round(),
-                    //     self.rect.1.translate(-self.coords.0.to_vec2()).min.y.round(),
-                    //     self.rect.1.translate(-self.coords.0.to_vec2()).max.x.round(),
-                    //     self.rect.1.translate(-self.coords.0.to_vec2()).max.y.round(),
-                    // ));
+                    if self.rect.0 {
+                        ui.label(format!(
+                            "egui::Rect::from_min_max(egui::pos2({}.0, {}.0), egui::pos2({}.0, {}.0));",
+                            self.rect.1.translate(-self.coords.0.to_vec2()).min.x.round(),
+                            self.rect.1.translate(-self.coords.0.to_vec2()).min.y.round(),
+                            self.rect.1.translate(-self.coords.0.to_vec2()).max.x.round(),
+                            self.rect.1.translate(-self.coords.0.to_vec2()).max.y.round(),
+                        ));
+                    }
                 });
                 ui.horizontal(|ui| {
                     ui.label("Show");
@@ -913,6 +952,10 @@ impl Ruler {
                 });
             })
             .body(|ui| {
+                ui.label(format!(
+                    "Position: {:.1} {:.1}",
+                    self.position.x, self.position.y
+                ));
                 ui.horizontal(|ui| {
                     ui.label("Dimensions");
                     let old_width = self.size.x;
