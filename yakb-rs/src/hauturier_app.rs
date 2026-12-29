@@ -50,7 +50,7 @@ struct LoadedState {
     scene_rect: egui::Rect,
     show_enum: Option<ShowEnum>,
     ruler: Ruler,
-    lines: Vec<(Pos2, Pos2)>,
+    lines: Vec<(Pos2, Pos2, f32)>,
     rect: (bool, egui::Rect),
 }
 
@@ -661,13 +661,14 @@ impl LoadedState {
                     }
 
                     // Draw line
-                    painter.line_segment([a, b], egui::Stroke::new(2.0, egui::Color32::LIGHT_BLUE));
+                    painter
+                        .line_segment([a, b], egui::Stroke::new(rect.2, egui::Color32::BLACK));
 
                     // Draw handles
-                    painter.circle_filled(a, 6.0, egui::Color32::GREEN);
-                    painter.circle_filled(b, 6.0, egui::Color32::RED);
+                    painter.circle_filled(a, rect.2 * 3.0, egui::Color32::GREEN);
+                    painter.circle_filled(b, rect.2 * 3.0, egui::Color32::RED);
 
-                    *rect = (a, b);
+                    *rect = (a, b, rect.2);
                 }
 
                 if self.rect.0 {
@@ -759,6 +760,7 @@ impl LoadedState {
                             ui.add(DragValue::new(&mut one_line.0.y));
                             ui.add(DragValue::new(&mut one_line.1.x));
                             ui.add(DragValue::new(&mut one_line.1.y));
+                            ui.add(DragValue::new(&mut one_line.2));
                             if ui.button("x").clicked() {
                                 index_to_remove = Some(idx);
                             }
@@ -769,7 +771,7 @@ impl LoadedState {
                     }
                     if ui.button("Add one").clicked() {
                         self.lines
-                            .push((Pos2::new(0.0, 0.0), Pos2::new(100.0, 100.0)));
+                            .push((Pos2::new(0.0, 0.0), Pos2::new(100.0, 100.0), 2.0));
                     }
                 });
                 ui.collapsing("Rect", |ui| {
