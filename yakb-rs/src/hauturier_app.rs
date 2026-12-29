@@ -806,7 +806,7 @@ impl LoadedState {
                 if let Some(show_enum) = &mut self.show_enum {
                     match show_enum {
                         ShowEnum::PlacePoint(step) => {
-                            if *step == 1 {
+                            let result = if *step == 1 {
                                 let rect = egui::Rect::from_min_max(
                                     egui::pos2(195.0, 364.0),
                                     egui::pos2(223.0, 389.0),
@@ -817,24 +817,51 @@ impl LoadedState {
                                     egui::Stroke::new(2.0, egui::Color32::RED),
                                     egui::StrokeKind::Inside,
                                 );
+                                None
                             } else if *step == 2 {
-                                self.ruler.position = Pos2::new(-115.0, 382.0);
-                                self.ruler.bg = Color32::from_rgba_premultiplied(255, 0, 0, 125);
-                                self.ruler.rotation = (340.0_f32).to_radians();
+                                let rect = egui::Rect::from_min_max(
+                                    egui::pos2(195.0, 364.0),
+                                    egui::pos2(223.0, 389.0),
+                                );
+                                ui.painter().rect_stroke(
+                                    rect.translate(self.coords.0.to_vec2()),
+                                    0.0,
+                                    egui::Stroke::new(2.0, egui::Color32::RED),
+                                    egui::StrokeKind::Inside,
+                                );
+                                Some((Pos2::new(-124.0, 376.0), 340.0_f32))
                             } else if *step == 3 {
-                                self.ruler.position = Pos2::new(-60.5, 429.5);
-                                self.ruler.bg = Color32::from_rgba_premultiplied(255, 0, 0, 125);
-                                self.ruler.rotation = (339.72_f32).to_radians();
                                 ui.painter().arrow(
                                     Pos2::new(247.0, 605.0), // + self.coords.0.to_vec2(),
                                     Vec2::new(0.0, -221.0),
                                     Stroke::new(2.0, Color32::RED),
                                 );
+                                Some((Pos2::new(-60.5, 429.5), 339.72_f32))
                             } else if *step == 4 {
                                 ui.painter().line_segment(
                                     [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
                                     Stroke::new(2.0, Color32::RED),
                                 );
+                                Some((Pos2::new(-60.5, 429.5), 339.72_f32))
+                            } else {
+                                None
+                            };
+                            if let Some((target, rotation)) = result {
+                                self.ruler.show = true;
+                                self.ruler.bg = Color32::from_rgba_premultiplied(255, 0, 0, 125);
+                                let x = ui.ctx().animate_value_with_time(
+                                    egui::Id::unique("rect_x"),
+                                    target.x, // END value
+                                    0.5,
+                                );
+
+                                let y = ui.ctx().animate_value_with_time(
+                                    egui::Id::unique("rect_y"),
+                                    target.y, // END value
+                                    0.5,
+                                );
+                                self.ruler.position = Pos2::new(x, y);
+                                self.ruler.rotation = rotation.to_radians();
                             }
                         }
                         _ => {
