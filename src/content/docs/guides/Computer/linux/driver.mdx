@@ -2,10 +2,10 @@
 title: Linux driver
 ---
 
-## Linux driver developpement
+## Linux driver development
 
-- Developpement at the kernel level
-  - crutial security level
+- Development at the kernel level
+  - crucial security level
   - API can change between kernel versions
   - low level
     - no standard C library
@@ -14,7 +14,7 @@ title: Linux driver
     - restricted heap
 - Interface with the hardware
   - model discovery
-  - interuptions
+  - interruptions
   - communication with the hardware abstraction in memory
 - Interface with the kernel
   - module separation and abstraction
@@ -23,20 +23,20 @@ title: Linux driver
   - debug tools
 - Interface with the application
   - create a file abstraction
-  - framework developpement (or library)
+  - framework development (or library)
   - handling ordering and waits between differents applications
 
-## Alternative to kernel developpement
+## Alternative to kernel development
 
 - Using a generic driver (USB Human Interface Device)
 - Using a direct access from user space
   - using a library (libusb)
   - using a file abstraction (`/dev/`, for example `/dev/i2c-X`)
-- Using userpace I/O Driver
+- Using userspace I/O Driver
   - a tiny kernel driver
   - most of the code in user space
 
-## Driver developpement
+## Driver development
 
 - Driver can be
   - Compiled during kernel compilation
@@ -134,7 +134,7 @@ endif
 
 ## Commons errors
 
-- In embed developpement
+- In embed development
   - No updates possible
   - Find a way to make an update
   - Find a way to make any update failure recoverable

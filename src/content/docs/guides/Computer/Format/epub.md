@@ -30,7 +30,7 @@ Note that the folder `EPUB/` is optional, you can directly use a `package.opf` a
   - a `xml` file which contains the link to the `package.opf`
 - `EPUB/package.opf`
   - a `xml` file which contains four child:
-    - `<metadata>`: informations about the epub (e.g. title, language, isbn, creator..)
+    - `<metadata>`: information about the epub (e.g. title, language, isbn, creator..)
     - `<manifest>`: list all the content files available in the epub
     - `<spine>`: all the content in reading order
     - `<guide>`: (optional) to identify fundamental structural components of the book

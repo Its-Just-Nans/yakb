@@ -8,7 +8,7 @@ title: Linux
 
 - Boot ROM
 - Secondary Program Loader for U-Boot
-- Commom Firmware Environment (CFE)
+- Common Firmware Environment (CFE)
 - Bootloader
   - BIOS: GRUB, Limine
   - UEFI: GRUB, Limine, rEFInd, systemd-boot
@@ -60,10 +60,10 @@ Examples of bootloader:
   - peripheral
   - abstraction of hardware
   - forces the applications to use it
-- during interuptions the processor switch to kernel space
-  - interuptions from hardware (event, clock)
-  - interuptions from applications (syscall)
-  - interuptions from applications error (page fault, divide by 0)
+- during interruptions the processor switch to kernel space
+  - interruptions from hardware (event, clock)
+  - interruptions from applications (syscall)
+  - interruptions from applications error (page fault, divide by 0)
 
 Most of the time, syscalls are triggered by applications by using standard library (GNU C library)
 

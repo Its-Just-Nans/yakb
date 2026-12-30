@@ -7,9 +7,9 @@ description: Cyber Security
 
 - Confidentiality - a private message
 - Integrity - the correct message
-- Authentification - the correct person
+- Authentication - the correct person
 - Disponibility - the correct time
-- Tracability - the correct logs
+- Traceability - the correct logs
 
 ## Material attack
 
@@ -43,7 +43,7 @@ description: Cyber Security
   - MMU cache with a Translation Lookaside Buffer
     - MMU known the first level page and checks it
     - MMU triggers an expection and the OS load the entry
-  - When a proccess checks a wrong address, the OS can handle the execption
+  - When a process checks a wrong address, the OS can handle the exception
   - SWAP memory
 - Users isolation (password, key/chip, iris/fingerprint, etc.)
     - Password attack
@@ -69,7 +69,7 @@ description: Cyber Security
     - MicroVMs
   - Emulation
   - Sandboxing
-  - Ressource specific
+  - Resource specific
     - Network (NVF - network functions virtualization, SDN - software defined network)
     - Desktop (VDI)
     - Storage
@@ -82,7 +82,7 @@ description: Cyber Security
   - Protection
     - Special C function with size (`strcpy` is `strncpy`)
     - StackGuard (a random terminator is written)
-    - Non exectuable heap
+    - Non executable heap
     - Address Space Layout Randomization
     - Dynamically check for overflow
 - User input attack
@@ -95,7 +95,7 @@ description: Cyber Security
     - Comment injection
       - `SELECT * FROM products WHERE id=’<id>’`
       - Input `x’; DELETE FROM products; - -`
-    - Developper must use the correct API (with variable bindings)
+    - Developer must use the correct API (with variable bindings)
   - XSS
     - Reflected XSS
     - Stored XSS (the XSS is saved in the server and displayed on the victim)

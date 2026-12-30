@@ -258,7 +258,7 @@ impl ShowEnum {
             }
             ShowEnum::AmerAlignmentClocher => {
                 ui.label(
-                    "The alignment is with the pyramide but the clocher is not visible on the map",
+                    "The alignment is with the pyramid but the clocher is not visible on the map",
                 );
             }
             ShowEnum::AmerTourelleKervoyal => {
