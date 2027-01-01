@@ -4,7 +4,9 @@ use std::fmt::{Debug, Display};
 
 use bladvak::ErrorManager;
 use bladvak::eframe::egui::collapsing_header::CollapsingState;
-use bladvak::eframe::egui::{self, Color32, DragValue, Frame, Id, Image, Pos2, Stroke, Vec2};
+use bladvak::eframe::egui::{
+    self, Align2, Color32, DragValue, FontId, Frame, Id, Image, Pos2, Stroke, Vec2,
+};
 
 use crate::hauturier_app::AppState::Loaded;
 use crate::utils::ui_settings;
@@ -26,6 +28,88 @@ const IMAGE_URL_2: (&str, Pos2, Vec2, Vec2) = (
     Vec2::new(0.987, 0.987),
     Vec2::new(936.0, 638.0),
 );
+const PLACE_POINTS_STEPS: u32 = 8;
+
+fn third_line(ui: &mut egui::Ui, coords: Vec2) {
+    ui.painter().line_segment(
+        [
+            egui::pos2(65.0, 530.0) + coords,
+            egui::pos2(173.0, 327.0) + coords,
+        ],
+        Stroke::new(2.0, Color32::BLACK),
+    );
+    ui.painter().arrow(
+        egui::pos2(166.5, 339.0) + coords,
+        Vec2::new(-30.0, 56.0),
+        Stroke::new(2.0, Color32::BLACK),
+    );
+    ui.painter().arrow(
+        egui::pos2(112.0, 441.0) + coords,
+        Vec2::new(-30.0, 56.0),
+        Stroke::new(2.0, Color32::BLACK),
+    );
+
+    ui.painter().text(
+        egui::pos2(45.0, 518.0) + coords,
+        Align2::CENTER_TOP,
+        "Zv 208°",
+        FontId::monospace(10.0),
+        Color32::BLACK,
+    );
+}
+
+fn second_line(ui: &mut egui::Ui, coords: Vec2) {
+    ui.painter().line_segment(
+        [
+            egui::pos2(45.0, 377.0) + coords,
+            egui::pos2(220.0, 441.0) + coords,
+        ],
+        Stroke::new(2.0, Color32::BLACK),
+    );
+    ui.painter().arrow(
+        egui::pos2(97.0, 396.0) + coords,
+        Vec2::new(-30.0, -11.0),
+        Stroke::new(2.0, Color32::BLACK),
+    );
+    ui.painter().arrow(
+        egui::pos2(194.0, 431.0) + coords,
+        Vec2::new(-30.0, -11.0),
+        Stroke::new(2.0, Color32::BLACK),
+    );
+
+    ui.painter().text(
+        egui::pos2(192.0, 443.0) + coords,
+        Align2::CENTER_TOP,
+        "Zv 110°",
+        FontId::monospace(10.0),
+        Color32::BLACK,
+    );
+}
+
+fn first_line(ui: &mut egui::Ui, _coords: Vec2) {
+    ui.painter().line_segment(
+        [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
+        Stroke::new(2.0, Color32::BLACK),
+    );
+    ui.painter().arrow(
+        egui::pos2(68.0, 483.0),
+        Vec2::new(30.0, -11.0),
+        Stroke::new(2.0, Color32::BLACK),
+    );
+    ui.painter().arrow(
+        egui::pos2(158.0, 449.0),
+        Vec2::new(30.0, -11.0),
+        Stroke::new(2.0, Color32::BLACK),
+    );
+
+    ui.painter().text(
+        egui::pos2(211.0, 397.0),
+        Align2::CENTER_TOP,
+        "Zv 070°",
+        FontId::monospace(10.0),
+        Color32::BLACK,
+    );
+}
 
 impl Default for HauturierApp {
     fn default() -> Self {
@@ -80,7 +164,8 @@ enum ShowEnum {
     AmerAlignmentClocher,
     AmerTourelleKervoyal,
     AmerKerdonis,
-    PlacePoint(u64),
+    PlacePoint(u32),
+    PointToCoords(u32),
 }
 
 impl Display for ShowEnum {
@@ -104,12 +189,23 @@ impl Display for ShowEnum {
             Self::AmerTourelleKervoyal => write!(f, "Amer Tourelle Kervoyal"),
             Self::AmerKerdonis => write!(f, "Amer Pointe de Kerdonis"),
             Self::PlacePoint(_s) => write!(f, "Place Point"),
+            Self::PointToCoords(_s) => write!(f, "Point to coordinates"),
         }
     }
 }
 
 impl ShowEnum {
     fn show_select(show_enum: &mut Option<ShowEnum>, ui: &mut egui::Ui) {
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::PlacePoint(0)),
+            ShowEnum::PlacePoint(0).to_string(),
+        );
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::PointToCoords(0)),
+            ShowEnum::PointToCoords(0).to_string(),
+        );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::Compass),
@@ -191,12 +287,9 @@ impl ShowEnum {
             Some(ShowEnum::AmerKerdonis),
             ShowEnum::AmerKerdonis.to_string(),
         );
-        ui.selectable_value(
-            show_enum,
-            Some(ShowEnum::PlacePoint(0)),
-            ShowEnum::PlacePoint(0).to_string(),
-        );
     }
+
+    #[allow(clippy::too_many_lines)]
     fn show_help(&mut self, ui: &mut egui::Ui) {
         match self {
             ShowEnum::Parallels | ShowEnum::Meridian | ShowEnum::Mile | ShowEnum::Compass => {
@@ -277,12 +370,15 @@ impl ShowEnum {
                     }
                     ui.label(format!("Step {step}"));
                     if ui.button(">").clicked() {
-                        *step = step.saturating_add(1).min(4);
+                        *step = step.saturating_add(1).min(PLACE_POINTS_STEPS);
                     }
                 });
 
                 if *step == 0 {
-                    ui.label("Check that you have the correct angle. Notably the correct angle");
+                    ui.label("Check that you have the correct angle. The angle should be the corrected angle (true angle)");
+                    ui.label("Le Rouleau Zv = 070°");
+                    ui.label("Pot de fer Zv = 110°");
+                    ui.label("La Truie Zv = 208°");
                 } else if *step == 1 {
                     ui.label("Find the point on the map");
                 } else if *step == 2 {
@@ -291,7 +387,20 @@ impl ShowEnum {
                     ui.label("Align the point and the center of the ruler and the angle");
                 } else if *step == 4 {
                     ui.label("Trace the line on the ruler");
+                } else if *step == 5 {
+                    ui.label("Trace the angle and some chevrons");
+                } else if *step == 6 {
+                    ui.label("Do the same for the other measure");
+                } else if *step == 7 {
+                    ui.label("Do the same for the last measure");
+                } else if *step == 8 {
+                    ui.label(
+                        "You finished ! Now check the tutorial to convert a point to a coordinates",
+                    );
                 }
+            }
+            ShowEnum::PointToCoords(_step) => {
+                ui.label("Todo");
             }
         }
     }
@@ -831,6 +940,17 @@ impl LoadedState {
                                 );
                                 Some((Pos2::new(-124.0, 376.0), 340.0_f32))
                             } else if *step == 3 {
+                                let rect = egui::Rect::from_min_max(
+                                    egui::pos2(204.0, 400.0),
+                                    egui::pos2(225.0, 419.0),
+                                );
+                                ui.painter().rect_stroke(
+                                    rect.translate(self.coords.0.to_vec2()),
+                                    0.0,
+                                    egui::Stroke::new(2.0, egui::Color32::RED),
+                                    egui::StrokeKind::Inside,
+                                );
+
                                 ui.painter().arrow(
                                     Pos2::new(247.0, 605.0), // + self.coords.0.to_vec2(),
                                     Vec2::new(0.0, -221.0),
@@ -840,9 +960,93 @@ impl LoadedState {
                             } else if *step == 4 {
                                 ui.painter().line_segment(
                                     [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
-                                    Stroke::new(2.0, Color32::RED),
+                                    Stroke::new(2.0, Color32::BLACK),
                                 );
                                 Some((Pos2::new(-60.5, 429.5), 339.72_f32))
+                            } else if *step == 5 {
+                                ui.painter().line_segment(
+                                    [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+                                ui.painter().arrow(
+                                    egui::pos2(68.0, 483.0),
+                                    Vec2::new(30.0, -11.0),
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+                                ui.painter().arrow(
+                                    egui::pos2(158.0, 449.0),
+                                    Vec2::new(30.0, -11.0),
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+
+                                ui.painter().text(
+                                    egui::pos2(211.0, 397.0),
+                                    Align2::CENTER_TOP,
+                                    "Zv 070°",
+                                    FontId::monospace(10.0),
+                                    Color32::BLACK,
+                                );
+                                Some((Pos2::new(-60.5, 469.5), 339.72_f32))
+                            } else if *step == 6 {
+                                ui.painter().line_segment(
+                                    [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+                                ui.painter().arrow(
+                                    egui::pos2(68.0, 483.0),
+                                    Vec2::new(30.0, -11.0),
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+                                ui.painter().arrow(
+                                    egui::pos2(158.0, 449.0),
+                                    Vec2::new(30.0, -11.0),
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+
+                                ui.painter().text(
+                                    egui::pos2(211.0, 397.0),
+                                    Align2::CENTER_TOP,
+                                    "Zv 070°",
+                                    FontId::monospace(10.0),
+                                    Color32::BLACK,
+                                );
+                                ui.painter().line_segment(
+                                    [
+                                        egui::pos2(45.0, 377.0) + self.coords.0.to_vec2(),
+                                        egui::pos2(220.0, 441.0) + self.coords.0.to_vec2(),
+                                    ],
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+                                ui.painter().arrow(
+                                    egui::pos2(97.0, 396.0) + self.coords.0.to_vec2(),
+                                    Vec2::new(-30.0, -11.0),
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+                                ui.painter().arrow(
+                                    egui::pos2(194.0, 431.0) + self.coords.0.to_vec2(),
+                                    Vec2::new(-30.0, -11.0),
+                                    Stroke::new(2.0, Color32::BLACK),
+                                );
+
+                                ui.painter().text(
+                                    egui::pos2(192.0, 453.0) + self.coords.0.to_vec2(),
+                                    Align2::CENTER_TOP,
+                                    "Zv 110°",
+                                    FontId::monospace(10.0),
+                                    Color32::BLACK,
+                                );
+                                Some((Pos2::new(-18.2, 491.1), 20_f32))
+                            } else if *step == 7 {
+                                first_line(ui, self.coords.0.to_vec2());
+                                second_line(ui, self.coords.0.to_vec2());
+                                third_line(ui, self.coords.0.to_vec2());
+                                Some((Pos2::new(-93.1, 473.1), 118_f32))
+                            } else if *step == 8 {
+                                first_line(ui, self.coords.0.to_vec2());
+                                second_line(ui, self.coords.0.to_vec2());
+                                third_line(ui, self.coords.0.to_vec2());
+
+                                Some((Pos2::new(-18.2, 191.1), 0_f32))
                             } else {
                                 None
                             };
@@ -851,18 +1055,26 @@ impl LoadedState {
                                 self.ruler.bg = Color32::from_rgba_premultiplied(255, 0, 0, 125);
                                 let x = ui.ctx().animate_value_with_time(
                                     egui::Id::unique("rect_x"),
-                                    target.x, // END value
+                                    target.x,
                                     0.5,
                                 );
 
                                 let y = ui.ctx().animate_value_with_time(
                                     egui::Id::unique("rect_y"),
-                                    target.y, // END value
+                                    target.y,
+                                    0.5,
+                                );
+                                let angle = ui.ctx().animate_value_with_time(
+                                    egui::Id::unique("rect_rotation"),
+                                    rotation.to_radians(),
                                     0.5,
                                 );
                                 self.ruler.position = Pos2::new(x, y);
-                                self.ruler.rotation = rotation.to_radians();
+                                self.ruler.rotation = angle;
                             }
+                        }
+                        ShowEnum::PointToCoords(_step) => {
+                            // TODO
                         }
                         _ => {
                             show_enum.show(ui, self.coords);

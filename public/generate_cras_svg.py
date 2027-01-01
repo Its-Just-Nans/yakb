@@ -168,11 +168,14 @@ def build():
         )
 
     # --- sight arrow (pointing right) with its two captions
-    add(
-        f'<path d="M1060 405 L1135 405 L1135 428 L1448 428 L1448 405 L1572 448 L1448 492 '
-        f'L1448 468 L1085 468 L1085 495 L1060 495 Z" fill="none" stroke="{KB}" stroke-width="1.3"/>'
-    )
-    text(1300, 436, "VERS LA ROUTE OU LE POINT RELEVÉ", 10)
+    ax = 1070
+    ay = 405
+    ay2 = ay + 15
+    by = 490
+    by2 = by - 15
+    arrow_txt = f"M{ax} {ay} L1119 {ay2} L1120 {ay2} L1448 {ay2} L1448 {ay} L1572 {ay + (by - ay) / 2} L1448 {by} L1448 {by2} L1120 {by2} L1119 {by2} L{ax} 495 Z"
+    add(f'<path d="{arrow_txt}" fill="none" stroke="{KB}" stroke-width="1.3"/>')
+    text(1300, 436, "VERS LA ROUTE OU LE POINT RELEVÉ", 10, col=KR)
     text(1300, 461, "VERS LA ROUTE OU LE POINT RELEVÉ", 10, rot=180)
 
     # --- left / right printed texts
