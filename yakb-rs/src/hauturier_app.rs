@@ -28,7 +28,10 @@ const IMAGE_URL_2: (&str, Pos2, Vec2, Vec2) = (
     Vec2::new(0.987, 0.987),
     Vec2::new(936.0, 638.0),
 );
-const PLACE_POINTS_STEPS: u32 = 8;
+const PLACE_POINTS_STEPS: usize = 8 + 1;
+const MERIDIAN_FOURTH: f32 = 434.0;
+const PARALLEL_THIRD: f32 = 343.0;
+const YELLOW_RULER: Color32 = Color32::from_rgba_unmultiplied_const(255, 204, 125, 125);
 
 fn third_line(ui: &mut egui::Ui, coords: Vec2) {
     ui.painter().line_segment(
@@ -40,12 +43,12 @@ fn third_line(ui: &mut egui::Ui, coords: Vec2) {
     );
     ui.painter().arrow(
         egui::pos2(166.5, 339.0) + coords,
-        Vec2::new(-30.0, 56.0),
+        Vec2::new(-15.0, 28.0),
         Stroke::new(2.0, Color32::BLACK),
     );
     ui.painter().arrow(
         egui::pos2(112.0, 441.0) + coords,
-        Vec2::new(-30.0, 56.0),
+        Vec2::new(-15.0, 28.0),
         Stroke::new(2.0, Color32::BLACK),
     );
 
@@ -67,13 +70,13 @@ fn second_line(ui: &mut egui::Ui, coords: Vec2) {
         Stroke::new(2.0, Color32::BLACK),
     );
     ui.painter().arrow(
-        egui::pos2(97.0, 396.0) + coords,
-        Vec2::new(-30.0, -11.0),
+        egui::pos2(67.0, 385.0) + coords,
+        Vec2::new(30.0, 11.0),
         Stroke::new(2.0, Color32::BLACK),
     );
     ui.painter().arrow(
-        egui::pos2(194.0, 431.0) + coords,
-        Vec2::new(-30.0, -11.0),
+        egui::pos2(148.0, 414.5) + coords,
+        Vec2::new(30.0, 11.0),
         Stroke::new(2.0, Color32::BLACK),
     );
 
@@ -86,7 +89,7 @@ fn second_line(ui: &mut egui::Ui, coords: Vec2) {
     );
 }
 
-fn first_line(ui: &mut egui::Ui, _coords: Vec2) {
+fn first_line(ui: &mut egui::Ui, coords: Vec2) {
     ui.painter().line_segment(
         [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
         Stroke::new(2.0, Color32::BLACK),
@@ -97,13 +100,13 @@ fn first_line(ui: &mut egui::Ui, _coords: Vec2) {
         Stroke::new(2.0, Color32::BLACK),
     );
     ui.painter().arrow(
-        egui::pos2(158.0, 449.0),
+        egui::pos2(155.0, 398.0) + coords,
         Vec2::new(30.0, -11.0),
         Stroke::new(2.0, Color32::BLACK),
     );
 
     ui.painter().text(
-        egui::pos2(211.0, 397.0),
+        egui::pos2(145.0, 325.0) + coords,
         Align2::CENTER_TOP,
         "Zv 070°",
         FontId::monospace(10.0),
@@ -144,10 +147,28 @@ impl Debug for LoadedState {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize, Debug, PartialEq, Copy, Clone)]
+#[non_exhaustive]
+enum UseCrasSteps {
+    Basic,
+    Meridians,
+    Parallels,
+}
+
+impl Display for UseCrasSteps {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Basic => write!(f, "Basic"),
+            Self::Meridians => write!(f, "Meridians"),
+            Self::Parallels => write!(f, "Parallels"),
+        }
+    }
+}
+
 #[derive(serde::Serialize, serde::Deserialize, Debug, PartialEq)]
 #[non_exhaustive]
 enum ShowEnum {
-    Meridian,
+    Meridians,
     Parallels,
     Mile,
     Compass,
@@ -164,6 +185,7 @@ enum ShowEnum {
     AmerAlignmentClocher,
     AmerTourelleKervoyal,
     AmerKerdonis,
+    UseCras(UseCrasSteps),
     PlacePoint(u32),
     PointToCoords(u32),
 }
@@ -171,7 +193,7 @@ enum ShowEnum {
 impl Display for ShowEnum {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Meridian => write!(f, "Meridians"),
+            Self::Meridians => write!(f, "Meridians"),
             Self::Parallels => write!(f, "Parallels"),
             Self::Mile => write!(f, "Mile"),
             Self::Compass => write!(f, "Compass"),
@@ -190,12 +212,18 @@ impl Display for ShowEnum {
             Self::AmerKerdonis => write!(f, "Amer Pointe de Kerdonis"),
             Self::PlacePoint(_s) => write!(f, "Place Point"),
             Self::PointToCoords(_s) => write!(f, "Point to coordinates"),
+            Self::UseCras(_s) => write!(f, "Use Cras ruler"),
         }
     }
 }
 
 impl ShowEnum {
     fn show_select(show_enum: &mut Option<ShowEnum>, ui: &mut egui::Ui) {
+        ui.selectable_value(
+            show_enum,
+            Some(ShowEnum::UseCras(UseCrasSteps::Basic)),
+            ShowEnum::UseCras(UseCrasSteps::Basic).to_string(),
+        );
         ui.selectable_value(
             show_enum,
             Some(ShowEnum::PlacePoint(0)),
@@ -213,8 +241,8 @@ impl ShowEnum {
         );
         ui.selectable_value(
             show_enum,
-            Some(ShowEnum::Meridian),
-            ShowEnum::Meridian.to_string(),
+            Some(ShowEnum::Meridians),
+            ShowEnum::Meridians.to_string(),
         );
         ui.selectable_value(
             show_enum,
@@ -292,7 +320,7 @@ impl ShowEnum {
     #[allow(clippy::too_many_lines)]
     fn show_help(&mut self, ui: &mut egui::Ui) {
         match self {
-            ShowEnum::Parallels | ShowEnum::Meridian | ShowEnum::Mile | ShowEnum::Compass => {
+            ShowEnum::Parallels | ShowEnum::Meridians | ShowEnum::Mile | ShowEnum::Compass => {
                 let size = egui::vec2(200.0, 200.0);
                 let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
                 let center = response.rect.center();
@@ -302,7 +330,7 @@ impl ShowEnum {
                         ui.label("Parallels are NOT the same length");
                         draw_parallels(&painter, center, radius);
                     }
-                    ShowEnum::Meridian => {
+                    ShowEnum::Meridians => {
                         ui.label("Meridians are same the length");
                         draw_meridians(&painter, center, radius);
                     }
@@ -363,16 +391,44 @@ impl ShowEnum {
                 ui.label("The lighthouse of kerdonis (the star)");
                 ui.label("The toran transmitter (the circle)");
             }
+            ShowEnum::UseCras(step) => {
+                step_bar(
+                    ui,
+                    step,
+                    &[
+                        UseCrasSteps::Basic,
+                        UseCrasSteps::Meridians,
+                        UseCrasSteps::Parallels,
+                    ],
+                    |e| e.to_string(),
+                    false,
+                );
+                match step {
+                    UseCrasSteps::Basic => {
+                        ui.label("Basic usage of the cras ruler");
+                        ui.label("1. Use the ruler in the right way: with the right side up");
+                        ui.label("2. Put the arrow in the correct direction");
+                        ui.label("3. Put the side of the arrow next to the point");
+                        ui.label("4. Use the southest 'O' center");
+                        ui.label("5. Place the ruler on a meridian or a parallel");
+                        ui.label("6. Always do a mental check with a mental compass rose");
+                    }
+                    UseCrasSteps::Meridians => {
+                        ui.label("To measure an angle (060° at 'Recherche'), you can use a meridian, like this");
+                    }
+                    UseCrasSteps::Parallels => {
+                        ui.label("To measure an angle (060° at 'Recherche'), you can use a parallel, like this");
+                    }
+                }
+            }
             ShowEnum::PlacePoint(step) => {
-                ui.horizontal(|ui| {
-                    if ui.button("<").clicked() {
-                        *step = step.saturating_sub(1);
-                    }
-                    ui.label(format!("Step {step}"));
-                    if ui.button(">").clicked() {
-                        *step = step.saturating_add(1).min(PLACE_POINTS_STEPS);
-                    }
-                });
+                step_bar(
+                    ui,
+                    step,
+                    &std::array::from_fn::<_, PLACE_POINTS_STEPS, _>(|i| i as u32),
+                    |n| format!("Step {n}"),
+                    false,
+                );
 
                 if *step == 0 {
                     ui.label("Check that you have the correct angle. The angle should be the corrected angle (true angle)");
@@ -408,8 +464,17 @@ impl ShowEnum {
     #[allow(clippy::too_many_lines)]
     fn show(&mut self, ui: &mut egui::Ui, coords: (Pos2, Vec2, Vec2)) {
         match self {
-            ShowEnum::Meridian => {
-                for x in [109.0, 218.0, 326.0, 434.0, 543.0, 651.0, 759.0, 868.0] {
+            ShowEnum::Meridians => {
+                for x in [
+                    109.0,
+                    218.0,
+                    326.0,
+                    MERIDIAN_FOURTH,
+                    543.0,
+                    651.0,
+                    759.0,
+                    868.0,
+                ] {
                     let a = coords.0 + Vec2::new(coords.1.x * x, 0.0);
                     let b = coords.0 + Vec2::new(coords.1.x * x, coords.2.y);
 
@@ -418,7 +483,7 @@ impl ShowEnum {
                 }
             }
             ShowEnum::Parallels => {
-                for y in [23.0, 183.0, 343.0, 502.0] {
+                for y in [23.0, 183.0, PARALLEL_THIRD, 502.0] {
                     let a = coords.0 + Vec2::new(0.0, coords.1.y * y);
                     let b = coords.0 + Vec2::new(coords.2.x, coords.1.y * y);
 
@@ -914,6 +979,64 @@ impl LoadedState {
                 }
                 if let Some(show_enum) = &mut self.show_enum {
                     match show_enum {
+                        ShowEnum::UseCras(step) => match step {
+                            UseCrasSteps::Basic => {}
+                            UseCrasSteps::Meridians => {
+                                let rect = egui::Rect::from_min_max(
+                                    egui::pos2(401.0, 300.0),
+                                    egui::pos2(437.0, 331.0),
+                                );
+                                ui.painter().rect_stroke(
+                                    rect.translate(self.coords.0.to_vec2()),
+                                    0.0,
+                                    egui::Stroke::new(2.0, egui::Color32::RED),
+                                    egui::StrokeKind::Inside,
+                                );
+                                // ui.ctx().request_repaint();
+                                if (ui.ctx().input(|i| i.time) % 2.0) > 1.0 {
+                                    let x = MERIDIAN_FOURTH;
+                                    let a = self.coords.0 + Vec2::new(self.coords.1.x * x, 0.0);
+                                    let b = self.coords.0
+                                        + Vec2::new(self.coords.1.x * x, self.coords.2.y);
+                                    ui.painter().line_segment(
+                                        [a, b],
+                                        egui::Stroke::new(2.0, egui::Color32::LIGHT_RED),
+                                    );
+                                }
+                                self.ruler.show = true;
+                                self.ruler.bg = YELLOW_RULER;
+                                self.ruler.rotation = 330_f32.to_radians();
+                                self.ruler.position = egui::pos2(143.3, 384.8);
+                            }
+                            UseCrasSteps::Parallels => {
+                                let rect = egui::Rect::from_min_max(
+                                    egui::pos2(401.0, 300.0),
+                                    egui::pos2(437.0, 331.0),
+                                );
+                                ui.painter().rect_stroke(
+                                    rect.translate(self.coords.0.to_vec2()),
+                                    0.0,
+                                    egui::Stroke::new(2.0, egui::Color32::RED),
+                                    egui::StrokeKind::Inside,
+                                );
+                                // ui.ctx().request_repaint();
+                                if (ui.ctx().input(|i| i.time) % 2.0) > 1.0 {
+                                    let y = PARALLEL_THIRD;
+                                    let coords = self.coords;
+                                    let a = coords.0 + Vec2::new(0.0, coords.1.y * y);
+                                    let b = coords.0 + Vec2::new(coords.2.x, coords.1.y * y);
+
+                                    ui.painter().line_segment(
+                                        [a, b],
+                                        egui::Stroke::new(2.0, egui::Color32::DARK_GREEN),
+                                    );
+                                }
+                                self.ruler.show = true;
+                                self.ruler.bg = YELLOW_RULER;
+                                self.ruler.rotation = 330_f32.to_radians();
+                                self.ruler.position = egui::pos2(80.4, 251.9);
+                            }
+                        },
                         ShowEnum::PlacePoint(step) => {
                             let result = if *step == 1 {
                                 let rect = egui::Rect::from_min_max(
@@ -964,77 +1087,11 @@ impl LoadedState {
                                 );
                                 Some((Pos2::new(-60.5, 429.5), 339.72_f32))
                             } else if *step == 5 {
-                                ui.painter().line_segment(
-                                    [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-                                ui.painter().arrow(
-                                    egui::pos2(68.0, 483.0),
-                                    Vec2::new(30.0, -11.0),
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-                                ui.painter().arrow(
-                                    egui::pos2(158.0, 449.0),
-                                    Vec2::new(30.0, -11.0),
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-
-                                ui.painter().text(
-                                    egui::pos2(211.0, 397.0),
-                                    Align2::CENTER_TOP,
-                                    "Zv 070°",
-                                    FontId::monospace(10.0),
-                                    Color32::BLACK,
-                                );
+                                first_line(ui, self.coords.0.to_vec2());
                                 Some((Pos2::new(-60.5, 469.5), 339.72_f32))
                             } else if *step == 6 {
-                                ui.painter().line_segment(
-                                    [Pos2::new(276.0, 405.0), Pos2::new(78.0, 479.0)],
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-                                ui.painter().arrow(
-                                    egui::pos2(68.0, 483.0),
-                                    Vec2::new(30.0, -11.0),
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-                                ui.painter().arrow(
-                                    egui::pos2(158.0, 449.0),
-                                    Vec2::new(30.0, -11.0),
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-
-                                ui.painter().text(
-                                    egui::pos2(211.0, 397.0),
-                                    Align2::CENTER_TOP,
-                                    "Zv 070°",
-                                    FontId::monospace(10.0),
-                                    Color32::BLACK,
-                                );
-                                ui.painter().line_segment(
-                                    [
-                                        egui::pos2(45.0, 377.0) + self.coords.0.to_vec2(),
-                                        egui::pos2(220.0, 441.0) + self.coords.0.to_vec2(),
-                                    ],
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-                                ui.painter().arrow(
-                                    egui::pos2(97.0, 396.0) + self.coords.0.to_vec2(),
-                                    Vec2::new(-30.0, -11.0),
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-                                ui.painter().arrow(
-                                    egui::pos2(194.0, 431.0) + self.coords.0.to_vec2(),
-                                    Vec2::new(-30.0, -11.0),
-                                    Stroke::new(2.0, Color32::BLACK),
-                                );
-
-                                ui.painter().text(
-                                    egui::pos2(192.0, 453.0) + self.coords.0.to_vec2(),
-                                    Align2::CENTER_TOP,
-                                    "Zv 110°",
-                                    FontId::monospace(10.0),
-                                    Color32::BLACK,
-                                );
+                                first_line(ui, self.coords.0.to_vec2());
+                                second_line(ui, self.coords.0.to_vec2());
                                 Some((Pos2::new(-18.2, 491.1), 20_f32))
                             } else if *step == 7 {
                                 first_line(ui, self.coords.0.to_vec2());
@@ -1052,7 +1109,7 @@ impl LoadedState {
                             };
                             if let Some((target, rotation)) = result {
                                 self.ruler.show = true;
-                                self.ruler.bg = Color32::from_rgba_premultiplied(255, 0, 0, 125);
+                                self.ruler.bg = Color32::from_rgba_unmultiplied(255, 0, 0, 125);
                                 let x = ui.ctx().animate_value_with_time(
                                     egui::Id::unique("rect_x"),
                                     target.x,
@@ -1385,4 +1442,48 @@ impl HauturierApp {
                 }
             });
     }
+}
+
+fn step_bar<T: Copy + PartialEq + Display>(
+    ui: &mut egui::Ui,
+    current: &mut T,
+    steps: &[T],
+    label: impl Fn(T) -> String,
+    wrap: bool,
+) {
+    let Some(i) = steps.iter().position(|s| s == current) else {
+        return;
+    };
+
+    let (prev, next) = if wrap {
+        (
+            Some(steps[(i + steps.len() - 1) % steps.len()]),
+            Some(steps[(i + 1) % steps.len()]),
+        )
+    } else {
+        (
+            i.checked_sub(1).map(|p| steps[p]),
+            steps.get(i + 1).copied(),
+        )
+    };
+
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(prev.is_some(), egui::Button::new("⬅"))
+            .clicked()
+            && let Some(p) = prev
+        {
+            *current = p;
+        }
+
+        ui.label(label(*current));
+
+        if ui
+            .add_enabled(next.is_some(), egui::Button::new("➡"))
+            .clicked()
+            && let Some(n) = next
+        {
+            *current = n;
+        }
+    });
 }
