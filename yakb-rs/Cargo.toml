@@ -11,6 +11,6 @@ keywords = ["animations"]
 categories = ["science", "multimedia", "graphics"]
 
 [dependencies]
-bladvak = "1.7.2"
+bladvak = "1.9.0"
 num-complex = { version = "0.4.6", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }

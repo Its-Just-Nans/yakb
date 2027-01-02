@@ -78,6 +78,7 @@ impl BladvakApp<'_> for YakbApp {
         #[cfg_attr(not(target_arch = "wasm32"), allow(unused))] cc: &eframe::CreationContext<'_>,
         _args: &[String],
         _error_manager: &mut bladvak::ErrorManager,
+        _file_handler: &mut bladvak::file_handler::FileHandler,
     ) -> Result<Self, bladvak::AppError> {
         // This is also where you can customize the look and feel of egui using
         // `cc.egui_ctx.set_visuals` and `cc.egui_ctx.set_fonts`.
