@@ -94,17 +94,31 @@ def semicircle(c, angles, col, outer_val, inner_val, flip):
         line(x1, y1, x2, y2, col, 1.0)
     # labels every 10 degrees
     for d in range(a0 + 10, a1, 10):
-        rot = 90 - d + (180 if flip else 0)
+        rot = 90 - d
         x, y = polar(c, R_LBL_OUT, d)
         text(x, y, outer_val(d), 21, col, rot)
-        x, y = polar(c, R_LBL_IN, d)
-        text(x, y, inner_val(d), 20, col, rot)
     # end values of each scale, on the ruler's vertical edges
     for d in (a0, a1):
         x, y = polar(c, R_LBL_OUT, d)
-        text(x, y, outer_val(d), 21, col, 90 - d + (180 if flip else 0))
-        x, y = polar(c, R_LBL_IN, d)
-        text(x, y, inner_val(d), 20, col, 90 - d + (180 if flip else 0))
+        text(x, y, outer_val(d), 21, col, 90 - d)
+    # labels every 10 degrees, written along the radius (perpendicular to the arcs);
+    # the two end labels are nudged so that the ruler edge does not cut them
+    # inner scale, written along the radius
+    for d in range(a0, a1 + 1, 10):
+        a = d
+        if d in (a0, a1):
+            nudge = math.degrees(math.asin((0.36 * 18 + 2) / R_LBL_IN))
+            a = d + nudge if d == a0 else d - nudge
+
+        rot = -a
+        if flip:
+            if d > 270:      # red 190 to 270: keep turned
+                rot += 180
+        elif d >= 90:        # left half of the black scale
+            rot += 180
+
+        x, y = polar(c, R_LBL_IN, a)
+        text(x, y, inner_val(d), 18, col, rot)
     # radial rule marks at the "zero" axes
     line(
         *polar(c, R_INNER_TICK, (a0 + a1) / 2),

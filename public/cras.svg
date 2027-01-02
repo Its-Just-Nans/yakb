@@ -377,43 +377,43 @@
 <line x1="798.0" y1="695.0" x2="825.0" y2="695.0" stroke="#111" stroke-width="1.0"/>
 <line x1="923.0" y1="695.0" x2="907.0" y2="695.0" stroke="#111" stroke-width="1.0"/>
 <text x="1729.3" y="618.4" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(80.0 1729.3 618.4)" >10</text>
-<text x="1690.9" y="625.2" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(80.0 1690.9 625.2)" >100</text>
 <text x="1709.4" y="544.2" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(70.0 1709.4 544.2)" >20</text>
-<text x="1672.8" y="557.5" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(70.0 1672.8 557.5)" >110</text>
 <text x="1676.9" y="474.5" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(60.0 1676.9 474.5)" >30</text>
-<text x="1643.1" y="494.0" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(60.0 1643.1 494.0)" >120</text>
 <text x="1632.8" y="411.5" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(50.0 1632.8 411.5)" >40</text>
-<text x="1602.9" y="436.6" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(50.0 1602.9 436.6)" >130</text>
 <text x="1578.5" y="357.2" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(40.0 1578.5 357.2)" >50</text>
-<text x="1553.4" y="387.1" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(40.0 1553.4 387.1)" >140</text>
 <text x="1515.5" y="313.1" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(30.0 1515.5 313.1)" >60</text>
-<text x="1496.0" y="346.9" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(30.0 1496.0 346.9)" >150</text>
 <text x="1445.8" y="280.6" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(20.0 1445.8 280.6)" >70</text>
-<text x="1432.5" y="317.2" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(20.0 1432.5 317.2)" >160</text>
 <text x="1371.6" y="260.7" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(10.0 1371.6 260.7)" >80</text>
-<text x="1364.8" y="299.1" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(10.0 1364.8 299.1)" >170</text>
 <text x="1295.0" y="254.0" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" >90</text>
-<text x="1295.0" y="293.0" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" >0</text>
 <text x="1218.4" y="260.7" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-10.0 1218.4 260.7)" >100</text>
-<text x="1225.2" y="299.1" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-10.0 1225.2 299.1)" >10</text>
 <text x="1144.2" y="280.6" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-20.0 1144.2 280.6)" >110</text>
-<text x="1157.5" y="317.2" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-20.0 1157.5 317.2)" >20</text>
 <text x="1074.5" y="313.1" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-30.0 1074.5 313.1)" >120</text>
-<text x="1094.0" y="346.9" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-30.0 1094.0 346.9)" >30</text>
 <text x="1011.5" y="357.2" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-40.0 1011.5 357.2)" >130</text>
-<text x="1036.6" y="387.1" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-40.0 1036.6 387.1)" >40</text>
 <text x="957.2" y="411.5" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-50.0 957.2 411.5)" >140</text>
-<text x="987.1" y="436.6" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-50.0 987.1 436.6)" >50</text>
 <text x="913.1" y="474.5" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-60.0 913.1 474.5)" >150</text>
-<text x="946.9" y="494.0" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-60.0 946.9 494.0)" >60</text>
 <text x="880.6" y="544.2" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-70.0 880.6 544.2)" >160</text>
-<text x="917.2" y="557.5" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-70.0 917.2 557.5)" >70</text>
 <text x="860.7" y="618.4" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-80.0 860.7 618.4)" >170</text>
-<text x="899.1" y="625.2" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-80.0 899.1 625.2)" >80</text>
 <text x="1736.0" y="695.0" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(90.0 1736.0 695.0)" >0</text>
-<text x="1697.0" y="695.0" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(90.0 1697.0 695.0)" >90</text>
 <text x="854.0" y="695.0" font-size="21" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 854.0 695.0)" >180</text>
-<text x="893.0" y="695.0" font-size="20" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 893.0 695.0)" >90</text>
+<text x="1696.9" y="686.5" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-1.2 1696.9 686.5)" >90</text>
+<text x="1690.9" y="625.2" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-10.0 1690.9 625.2)" >100</text>
+<text x="1672.8" y="557.5" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-20.0 1672.8 557.5)" >110</text>
+<text x="1643.1" y="494.0" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-30.0 1643.1 494.0)" >120</text>
+<text x="1602.9" y="436.6" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-40.0 1602.9 436.6)" >130</text>
+<text x="1553.4" y="387.1" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-50.0 1553.4 387.1)" >140</text>
+<text x="1496.0" y="346.9" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-60.0 1496.0 346.9)" >150</text>
+<text x="1432.5" y="317.2" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-70.0 1432.5 317.2)" >160</text>
+<text x="1364.8" y="299.1" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-80.0 1364.8 299.1)" >170</text>
+<text x="1295.0" y="293.0" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(90.0 1295.0 293.0)" >0</text>
+<text x="1225.2" y="299.1" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(80.0 1225.2 299.1)" >10</text>
+<text x="1157.5" y="317.2" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(70.0 1157.5 317.2)" >20</text>
+<text x="1094.0" y="346.9" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(60.0 1094.0 346.9)" >30</text>
+<text x="1036.6" y="387.1" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(50.0 1036.6 387.1)" >40</text>
+<text x="987.1" y="436.6" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(40.0 987.1 436.6)" >50</text>
+<text x="946.9" y="494.0" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(30.0 946.9 494.0)" >60</text>
+<text x="917.2" y="557.5" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(20.0 917.2 557.5)" >70</text>
+<text x="899.1" y="625.2" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(10.0 899.1 625.2)" >80</text>
+<text x="893.1" y="686.5" font-size="18" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(1.2 893.1 686.5)" >90</text>
 <line x1="1295.0" y1="323.0" x2="1295.0" y2="198.0" stroke="#111" stroke-width="1.0"/>
 <path d="M798.0 200.0 A497 497 0 0 0 1792.0 200.0" fill="none" stroke="#111" stroke-width="1.3"/>
 <path d="M825.0 200.0 A470 470 0 0 0 1765.0 200.0" fill="none" stroke="#111" stroke-width="0.8"/>
@@ -781,44 +781,44 @@
 <line x1="1666.9" y1="206.5" x2="1672.9" y2="206.6" stroke="#a3262a" stroke-width="1.0"/>
 <line x1="1792.0" y1="200.0" x2="1765.0" y2="200.0" stroke="#a3262a" stroke-width="1.0"/>
 <line x1="1667.0" y1="200.0" x2="1683.0" y2="200.0" stroke="#a3262a" stroke-width="1.0"/>
-<text x="860.7" y="276.6" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(80.0 860.7 276.6)" >190</text>
-<text x="899.1" y="269.8" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(80.0 899.1 269.8)" >280</text>
-<text x="880.6" y="350.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(70.0 880.6 350.8)" >200</text>
-<text x="917.2" y="337.5" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(70.0 917.2 337.5)" >290</text>
-<text x="913.1" y="420.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(60.0 913.1 420.5)" >210</text>
-<text x="946.9" y="401.0" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(60.0 946.9 401.0)" >300</text>
-<text x="957.2" y="483.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(50.0 957.2 483.5)" >220</text>
-<text x="987.1" y="458.4" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(50.0 987.1 458.4)" >310</text>
-<text x="1011.5" y="537.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(40.0 1011.5 537.8)" >230</text>
-<text x="1036.6" y="507.9" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(40.0 1036.6 507.9)" >320</text>
-<text x="1074.5" y="581.9" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(30.0 1074.5 581.9)" >240</text>
-<text x="1094.0" y="548.1" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(30.0 1094.0 548.1)" >330</text>
-<text x="1144.2" y="614.4" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(20.0 1144.2 614.4)" >250</text>
-<text x="1157.5" y="577.8" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(20.0 1157.5 577.8)" >340</text>
-<text x="1218.4" y="634.3" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(10.0 1218.4 634.3)" >260</text>
-<text x="1225.2" y="595.9" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(10.0 1225.2 595.9)" >350</text>
-<text x="1295.0" y="641.0" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" >270</text>
-<text x="1295.0" y="602.0" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" >360</text>
-<text x="1371.6" y="634.3" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-10.0 1371.6 634.3)" >280</text>
-<text x="1364.8" y="595.9" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-10.0 1364.8 595.9)" >190</text>
-<text x="1445.8" y="614.4" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-20.0 1445.8 614.4)" >290</text>
-<text x="1432.5" y="577.8" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-20.0 1432.5 577.8)" >200</text>
-<text x="1515.5" y="581.9" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-30.0 1515.5 581.9)" >300</text>
-<text x="1496.0" y="548.1" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-30.0 1496.0 548.1)" >210</text>
-<text x="1578.5" y="537.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-40.0 1578.5 537.8)" >310</text>
-<text x="1553.4" y="507.9" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-40.0 1553.4 507.9)" >220</text>
-<text x="1632.8" y="483.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-50.0 1632.8 483.5)" >320</text>
-<text x="1602.9" y="458.4" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-50.0 1602.9 458.4)" >230</text>
-<text x="1676.9" y="420.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-60.0 1676.9 420.5)" >330</text>
-<text x="1643.1" y="401.0" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-60.0 1643.1 401.0)" >240</text>
-<text x="1709.4" y="350.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-70.0 1709.4 350.8)" >340</text>
-<text x="1672.8" y="337.5" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-70.0 1672.8 337.5)" >250</text>
-<text x="1729.3" y="276.6" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-80.0 1729.3 276.6)" >350</text>
-<text x="1690.9" y="269.8" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-80.0 1690.9 269.8)" >260</text>
-<text x="854.0" y="200.0" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(90.0 854.0 200.0)" >180</text>
-<text x="893.0" y="200.0" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(90.0 893.0 200.0)" >270</text>
-<text x="1736.0" y="200.0" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 1736.0 200.0)" >360</text>
-<text x="1697.0" y="200.0" font-size="20" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 1697.0 200.0)" >270</text>
+<text x="860.7" y="276.6" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-100.0 860.7 276.6)" >190</text>
+<text x="880.6" y="350.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-110.0 880.6 350.8)" >200</text>
+<text x="913.1" y="420.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-120.0 913.1 420.5)" >210</text>
+<text x="957.2" y="483.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-130.0 957.2 483.5)" >220</text>
+<text x="1011.5" y="537.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-140.0 1011.5 537.8)" >230</text>
+<text x="1074.5" y="581.9" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-150.0 1074.5 581.9)" >240</text>
+<text x="1144.2" y="614.4" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-160.0 1144.2 614.4)" >250</text>
+<text x="1218.4" y="634.3" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-170.0 1218.4 634.3)" >260</text>
+<text x="1295.0" y="641.0" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-180.0 1295.0 641.0)" >270</text>
+<text x="1371.6" y="634.3" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-190.0 1371.6 634.3)" >280</text>
+<text x="1445.8" y="614.4" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-200.0 1445.8 614.4)" >290</text>
+<text x="1515.5" y="581.9" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-210.0 1515.5 581.9)" >300</text>
+<text x="1578.5" y="537.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-220.0 1578.5 537.8)" >310</text>
+<text x="1632.8" y="483.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-230.0 1632.8 483.5)" >320</text>
+<text x="1676.9" y="420.5" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-240.0 1676.9 420.5)" >330</text>
+<text x="1709.4" y="350.8" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-250.0 1709.4 350.8)" >340</text>
+<text x="1729.3" y="276.6" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-260.0 1729.3 276.6)" >350</text>
+<text x="854.0" y="200.0" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 854.0 200.0)" >180</text>
+<text x="1736.0" y="200.0" font-size="21" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-270.0 1736.0 200.0)" >360</text>
+<text x="893.1" y="208.5" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-181.2 893.1 208.5)" >270</text>
+<text x="899.1" y="269.8" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-190.0 899.1 269.8)" >280</text>
+<text x="917.2" y="337.5" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-200.0 917.2 337.5)" >290</text>
+<text x="946.9" y="401.0" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-210.0 946.9 401.0)" >300</text>
+<text x="987.1" y="458.4" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-220.0 987.1 458.4)" >310</text>
+<text x="1036.6" y="507.9" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-230.0 1036.6 507.9)" >320</text>
+<text x="1094.0" y="548.1" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-240.0 1094.0 548.1)" >330</text>
+<text x="1157.5" y="577.8" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-250.0 1157.5 577.8)" >340</text>
+<text x="1225.2" y="595.9" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-260.0 1225.2 595.9)" >350</text>
+<text x="1295.0" y="602.0" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-270.0 1295.0 602.0)" >360</text>
+<text x="1364.8" y="595.9" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-100.0 1364.8 595.9)" >190</text>
+<text x="1432.5" y="577.8" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-110.0 1432.5 577.8)" >200</text>
+<text x="1496.0" y="548.1" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-120.0 1496.0 548.1)" >210</text>
+<text x="1553.4" y="507.9" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-130.0 1553.4 507.9)" >220</text>
+<text x="1602.9" y="458.4" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-140.0 1602.9 458.4)" >230</text>
+<text x="1643.1" y="401.0" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-150.0 1643.1 401.0)" >240</text>
+<text x="1672.8" y="337.5" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-160.0 1672.8 337.5)" >250</text>
+<text x="1690.9" y="269.8" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-170.0 1690.9 269.8)" >260</text>
+<text x="1696.9" y="208.5" font-size="18" fill="#a3262a" text-anchor="middle" dominant-baseline="central" transform="rotate(-178.8 1696.9 208.5)" >270</text>
 <line x1="1295.0" y1="572.0" x2="1295.0" y2="697.0" stroke="#a3262a" stroke-width="1.0"/>
 </g>
 <circle cx="1295" cy="695" r="9" fill="none" stroke="#111" stroke-width="1.2"/>
