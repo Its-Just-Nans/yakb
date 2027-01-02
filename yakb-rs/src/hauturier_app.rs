@@ -349,10 +349,10 @@ impl ShowEnum {
                 ui.label("Named Phare Groguéguez but also Phare des Grands Cardinaux");
             }
             ShowEnum::AmerPhareLaCalebasse => {
-                ui.label("Named Phare Groguéguez but also Phare du Plateau du four");
+                ui.label("Named Phare La Calebasse but also Phare du Plateau du four");
             }
             ShowEnum::AmerLocmariaquer => {
-                ui.label("Do not confuse with the village Locmariaquer");
+                ui.label("Do not confuse with the Locmariaquer village");
             }
             ShowEnum::AmerTeignouse => {
                 ui.label("Next to la Basse de la Teignouse not at the Phare de la Teignouse");
